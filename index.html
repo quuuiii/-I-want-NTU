@@ -42,11 +42,12 @@ td{padding:6px 0;border-top:1px solid var(--line);text-align:right}td:first-chil
 .cal{display:grid;grid-template-columns:36px repeat(7,minmax(0,1fr));gap:4px;margin-top:10px}
 .cal .hd{text-align:center;font-size:12px;color:var(--mute);line-height:1.3;padding-bottom:2px}
 .cal .hd.today{color:var(--ink);font-weight:600}
-.cal .sl{font-size:12px;color:var(--mute);align-self:center}
+.cal .sl{font-size:12px;color:var(--mute);display:flex;align-items:center;background:var(--bg)}
+.cal .corner{background:var(--bg)}
 .slot{min-height:74px;border:1px solid var(--line);border-radius:8px;padding:4px;text-align:left;display:flex;flex-direction:column;gap:3px;font-size:11px;line-height:1.25;overflow:hidden;min-width:0}
 .slot:hover{border-color:var(--mute)}
 .slot.off{background:repeating-linear-gradient(45deg,var(--line) 0 3px,transparent 3px 8px);color:var(--mute)}
-.slot .r{overflow-wrap:anywhere;color:var(--ink);background:var(--bg);border-radius:4px;padding:0 3px;align-self:flex-start;max-width:100%}
+.slot .r{overflow-wrap:anywhere;color:var(--ink);font-size:12px;font-weight:500;background:var(--bg);border-radius:4px;padding:0 3px;align-self:flex-start;max-width:100%}
 .slot .pb{border-radius:4px;padding:1px 4px;background:var(--soft);background:color-mix(in srgb,var(--c) 22%,var(--bg));border-left:3px solid var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .slot .left{margin-top:auto;color:var(--mute);font-size:10px}
 .capline{margin-top:12px;font-size:14px}
@@ -97,15 +98,18 @@ dialog .quick button{font-size:12px;padding:2px 8px;border-radius:999px}
 .crow .t{color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
 .circ{width:14px;height:14px;border:1.5px solid var(--line);border-radius:50%}.circ.on{background:var(--c);border-color:var(--c)}
 .brush{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}.brush button{font-size:12px;padding:2px 8px;border-radius:999px}.brush button.on{border-color:var(--ink);font-weight:600}
-.tl{display:grid;grid-template-columns:28px repeat(6,1fr);border-left:1px solid var(--line);border-top:1px solid var(--line);user-select:none;-webkit-user-select:none;touch-action:pan-y}
+.tl{display:grid;grid-template-columns:28px repeat(6,1fr);border-left:1px solid var(--line);border-top:1px solid var(--line);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
 .tl>div{height:21px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);font-size:11px;color:var(--mute);display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
 .tl .h{cursor:pointer}.tl .h:hover{color:var(--ink)}
 .tl .m{cursor:pointer}.tl .m:hover{background:var(--soft)}.tl .m.f{background:var(--c)}
 textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;font-size:14px;background:var(--bg);color:inherit;resize:vertical}
 .day .dh .link{font-size:14px;font-weight:600;color:var(--ink)}
-@media (max-width:640px){.planner{grid-template-columns:1fr}}
-@media (max-width:520px){.wrap{padding:28px 12px 64px}.subj{grid-template-columns:96px 1fr 80px;gap:8px}form.entry{grid-template-columns:1fr 1fr}form.entry input[name=h]{grid-column:1/-1}
-.cal{grid-template-columns:22px repeat(7,minmax(0,1fr));gap:2px}.slot{min-height:64px;padding:2px;font-size:10px}.slot .pb{padding:0 2px;border-left-width:2px}.cal .sl{font-size:11px}}
+@media (max-width:640px){.planner{grid-template-columns:1fr}#tl{max-width:280px;margin:0 auto}}
+@media (max-width:767px){.calwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;margin:0 -12px;padding:0 12px 6px}
+.cal{grid-template-columns:44px repeat(7,minmax(88px,1fr));width:max-content;min-width:100%}
+.cal .sl,.cal .corner{position:sticky;left:0;z-index:2;padding-left:2px}
+.slot{min-height:56px;padding:5px}}
+@media (max-width:520px){.wrap{padding:28px 12px 64px}.subj{grid-template-columns:96px 1fr 80px;gap:8px}form.entry{grid-template-columns:1fr 1fr}form.entry input[name=h]{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -135,7 +139,7 @@ textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:8
   <span class="mute">點格子：排科目，或標記為不可用</span>
   <div class="row"><button id="saveTpl">儲存為每週固定範本</button><button id="applyTpl">套用固定範本</button></div>
 </div>
-<div class="cal" id="cal"></div>
+<div class="calwrap"><div class="cal" id="cal"></div></div>
 <div class="capline" id="cap"></div>
 <div class="settings mute">
   <label>每格 <input type="number" id="slotH" min="1" max="6" step="0.5" style="width:56px"> 小時</label>
@@ -151,7 +155,7 @@ textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:8
   <input name="note" maxlength="200" placeholder="備註：讀了什麼、讀到哪裡（選填）">
   <div class="row"><button type="button" id="addPlan">排進計畫</button><button type="button" id="addLog" class="pri">記錄已讀</button></div>
 </form>
-<div class="mute">點計畫裡的項目，可以直接帶入表單再記錄。</div>
+<div class="mute">「記錄已讀」會自動塗進當天時間軸的空檔，已讀時數只看時間軸，不會重複計算。勾選計畫只代表完成，不會增加已讀時數。</div>
 <div id="week" style="margin-top:14px"></div>
 </section>
 
@@ -258,11 +262,18 @@ try{const raw=localStorage.getItem(KEY);
     if(v2){state=fromV2(JSON.parse(v2));save()}
     else{const old=JSON.parse(localStorage.getItem('implan-v1'));if(old&&ISO.test(old.exam))state.exam=old.exam}}
 }catch(e){storageOK=false}
+if(state.logs.length){migrateLogs(state);try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));storageOK=true}catch(e){storageOK=false;toast('瀏覽器無法儲存，請先匯出備份')}}
 
 let wk=monday(today()),tab='week',dd=iso(today()),brush='cs';
 const hm=h=>{const m=Math.round(h*60),H=Math.floor(m/60),M=m%60;return H&&M?`${H}h${M}m`:H?`${H}h`:`${M}m`};
-function allLogs(){const out=[...state.logs];
+function fillTimeline(st,date,k,h){const t=st.track[date]||(st.track[date]={});let n=Math.round(h*6),done=0;
+  const order=[...Array(144).keys()].map(i=>(i+18)%144);
+  for(const i of order){if(done>=n)break;if(!(i in t)){t[i]=k;done++}}
+  if(!Object.keys(t).length)delete st.track[date];return done/6}
+function addNote(st,date,k,note){if(!note)return;const n=st.notes[date]||(st.notes[date]={});n[k]=(n[k]?n[k]+'；'+note:note).slice(0,200)}
+function migrateLogs(st){let lost=0;for(const l of st.logs){const got=fillTimeline(st,l.date,l.k,l.h);lost+=l.h-got;addNote(st,l.date,l.k,l.note)}st.logs=[];return lost}
+function allLogs(){const out=[];
   for(const [date,t] of Object.entries(state.track)){const c={};Object.values(t).forEach(k=>c[k]=(c[k]||0)+1);
     for(const k in c)out.push({id:'tl-'+date+k,date,k,h:c[k]/6,note:(state.notes[date]||{})[k]||'',tl:true})}
   return out}
@@ -298,7 +309,7 @@ function renderTop(){
   if(document.activeElement!==$('target'))$('target').value=state.target;
 }
 function renderCal(){
-  const dates=weekDates(),tdy=iso(today()),bm=blockedMap();let h='<div></div>';
+  const dates=weekDates(),tdy=iso(today()),bm=blockedMap();let h='<div class="corner"></div>';
   dates.forEach((d,j)=>h+=`<div class="hd${d===tdy?' today':''}">${md(pd(d))}<br>(${WD[j]})</div>`);
   for(let s=0;s<3;s++){h+=`<div class="sl">${SLS[s]}</div>`;
     dates.forEach((d,j)=>{const c=j+'-'+s,lbl=`${md(pd(d))} 週${WD[j]} ${SL[s]}`;
@@ -324,8 +335,8 @@ function renderWeek(){
   $('week').innerHTML=dates.map((d,j)=>{
     const pl=state.plans.filter(x=>x.date===d).sort((a,b)=>(a.s??9)-(b.s??9)),lg=LOGS.filter(x=>x.date===d),got=k=>sum(lg.filter(x=>x.k===k),x=>x.h);
     return `<div class="day${d===tdy?' today':''}"><div class="dh"><button class="link" data-day="${d}" title="打開每日計畫表">週${WD[j]} ${md(pd(d))} ›</button><span class="mute">${lg.length?'已讀 '+hr(sum(lg,x=>x.h)):''}</span></div>
-    ${pl.length?`<div class="chips">${pl.map(x=>`<span class="chip ${x.k}${x.done||got(x.k)>=sum(pl.filter(y=>y.k===x.k),y=>y.h)?' ok':''}"><button class="use" data-use="${x.id}" title="帶入表單"><span class="dot"></span>${x.s!==undefined?SLS[x.s]+' · ':''}${SHORT[x.k]} ${hr(x.h)}</button><button data-dp="${x.id}" aria-label="刪除計畫">×</button></span>`).join('')}</div>`:''}
-    ${lg.map(x=>`<div class="log ${x.k}"><span class="dot"></span><span>${S[x.k]} ${x.tl?'⏱ '+hm(x.h):hr(x.h)}</span><span class="note">${esc(x.note)}</span>${x.tl?'':`<button data-dl="${x.id}" aria-label="刪除紀錄">刪除</button>`}</div>`).join('')}
+    ${pl.length?`<div class="chips">${pl.map(x=>`<span class="chip ${x.k}${x.done?' ok':''}"><input type="checkbox" data-pdone="${x.id}" ${x.done?'checked':''} aria-label="標記完成" style="margin:0 4px 0 -4px;accent-color:var(--ink)"><button class="use" data-use="${x.id}" title="帶入表單"><span class="dot"></span>${x.s!==undefined?SLS[x.s]+' · ':''}${SHORT[x.k]} ${hr(x.h)}</button><button data-dp="${x.id}" aria-label="刪除計畫">×</button></span>`).join('')}</div>`:''}
+    ${lg.map(x=>`<div class="log ${x.k}"><span class="dot"></span><span>${S[x.k]} ${x.tl?'⏱ '+hm(x.h):hr(x.h)}</span><span class="note">${esc(x.note)}</span><button data-dtl="${x.date}|${x.k}" aria-label="清除這天的${S[x.k]}時間軸">清除</button></div>`).join('')}
     ${!pl.length&&!lg.length?'<span class="mute">—</span>':''}</div>`}).join('');
 }
 function renderPhases(){
@@ -352,8 +363,7 @@ function renderDay(){
   const pl=state.plans.filter(p=>p.date===dd).sort((a,b)=>(a.s??9)-(b.s??9)),LG=allLogs().filter(l=>l.date===dd),got=k=>sum(LG.filter(l=>l.k===k),l=>l.h);
   const planH=k=>sum(pl.filter(p=>p.k===k),p=>p.h);
   const todos=state.todos[dd]||[];
-  $('todos').innerHTML=pl.map(p=>{const met=got(p.k)>=planH(p.k),on=p.done||met;
-      return `<label class="todo ${p.k}${on?' done':''}"><input type="checkbox" data-pd="${p.id}" ${on?'checked':''} ${met?'disabled':''}><span><span class="dot"></span>${p.s!==undefined?SL[p.s]+' · ':''}${S[p.k]} ${hr(p.h)}</span></label>`}).join('')
+  $('todos').innerHTML=pl.map(p=>`<label class="todo ${p.k}${p.done?' done':''}"><input type="checkbox" data-pd="${p.id}" ${p.done?'checked':''}><span><span class="dot"></span>${p.s!==undefined?SL[p.s]+' · ':''}${S[p.k]} ${hr(p.h)}</span><span class="mute" style="margin-left:auto">已讀 ${hm(got(p.k))}</span></label>`).join('')
     +todos.map(t=>`<label class="todo${t.done?' done':''}"><input type="checkbox" data-td="${t.id}" ${t.done?'checked':''}><span>${esc(t.t)}</span><button type="button" data-tdx="${t.id}" aria-label="刪除待辦">×</button></label>`).join('')
     ||'<div class="mute">還沒有待辦。在「本週」排的計畫會自動出現在這裡。</div>';
   const ks=Object.keys(S).filter(k=>planH(k)||got(k)||(state.notes[dd]||{})[k]);
@@ -374,15 +384,15 @@ function paintCell(el,mode){const i=+el.dataset.i,t=state.track[dd]||(state.trac
   if(!Object.keys(t).length)delete state.track[dd]}
 let tlMode=null,lastPT='mouse';
 const TL=$('tl');
-TL.addEventListener('pointerdown',e=>{lastPT=e.pointerType;const m=e.target.closest('.m');if(!m||e.pointerType==='touch'||e.button>0)return;
+TL.addEventListener('pointerdown',e=>{lastPT=e.pointerType;const m=e.target.closest('.m');if(!m||e.button>0)return;if(m.releasePointerCapture&&e.pointerId!=null)try{m.releasePointerCapture(e.pointerId)}catch(err){}
   e.preventDefault();const cur=(state.track[dd]||{})[m.dataset.i];tlMode=brush==='x'||cur===brush?'erase':'paint';paintCell(m,tlMode)});
-document.addEventListener('pointermove',e=>{if(!tlMode)return;const m=document.elementFromPoint(e.clientX,e.clientY)?.closest('#tl .m');if(m)paintCell(m,tlMode)});
+document.addEventListener('pointermove',e=>{if(!tlMode)return;e.preventDefault();const m=document.elementFromPoint(e.clientX,e.clientY)?.closest('#tl .m');if(m)paintCell(m,tlMode)});
 const tlStop=()=>{if(!tlMode)return;tlMode=null;save();render()};
 document.addEventListener('pointerup',tlStop);document.addEventListener('pointercancel',tlStop);
 TL.addEventListener('click',e=>{const h=e.target.closest('.h'),m=e.target.closest('.m');
   if(h){const r=+h.dataset.r,cells=[...TL.querySelectorAll('.m')].slice(r*6,r*6+6),t=state.track[dd]||{};
     const mode=brush==='x'||cells.every(c=>t[c.dataset.i]===brush)?'erase':'paint';cells.forEach(c=>paintCell(c,mode));save();render();return}
-  if(m&&lastPT==='touch'){const cur=(state.track[dd]||{})[m.dataset.i];paintCell(m,brush==='x'||cur===brush?'erase':'paint');save();render()}});
+});
 $('brush').onclick=e=>{const b=e.target.closest('button');if(!b)return;brush=b.dataset.b;renderDay()};
 const goD=d=>{dd=d;renderDay()};
 $('prevD').onclick=()=>goD(iso(add(pd(dd),-1)));$('nextD').onclick=()=>goD(iso(add(pd(dd),1)));$('todayD').onclick=()=>goD(iso(today()));
@@ -404,8 +414,12 @@ function openSlot(c){
   const [j,s]=c.split('-').map(Number),date=weekDates()[j],bm=blockedMap(),title=`<h3>${md(pd(date))} 週${WD[j]} ${SL[s]}</h3>`;
   if(c in bm){
     D.innerHTML=`${title}<div class="mute">不可用時段</div><hr><label class="mute">原因</label>
-    <div class="row" style="margin-top:4px"><input id="rs" maxlength="30" value="${esc(bm[c])}" style="flex:1"><button data-a="reason">更新</button></div>
-    <div class="row" style="margin-top:14px;justify-content:space-between"><button data-a="unblock">改回可用</button><button data-a="close">關閉</button></div>`;
+    <div class="row quick" style="margin:6px 0">${REASONS.map(r=>`<button data-r="${r}">${r}</button>`).join('')}</div>
+    <div class="row"><input id="rs" maxlength="30" value="${esc(bm[c])}" style="flex:1"><button data-a="reason">修改原因</button></div>
+    <hr><div class="mute">改排科目（會先恢復為空檔）</div>
+    <div class="sub">${Object.keys(S).map((k,i)=>`<button class="${k}${i===0?' on':''}" data-k="${k}"><span class="dot"></span>${SHORT[k]}</button>`).join('')}</div>
+    <div class="row"><label class="mute">時數 <input id="ph" type="number" min="0.5" max="${state.slotHours}" step="0.5" value="${state.slotHours}" style="width:70px"></label><button class="pri" data-a="plan">改排這科</button></div>
+    <div class="row" style="margin-top:14px;justify-content:space-between"><button data-a="unblock">清除，恢復為空檔</button><button data-a="close">關閉</button></div>`;
   }else{
     const ps=state.plans.filter(p=>p.date===date&&p.s===s),left=Math.max(0,state.slotHours-sum(ps,p=>p.h));
     D.innerHTML=`${title}<div class="mute">這格 ${hr(state.slotHours)}，還可排 ${hr(left)}</div>
@@ -427,7 +441,7 @@ function openSlot(c){
     if(act==='close')return D.close();
     const rs=(D.querySelector('#rs')?.value||'').trim().slice(0,30);
     snap();
-    if(act==='plan'){const k=D.querySelector('.sub button.on').dataset.k,left=Math.max(0,state.slotHours-sum(state.plans.filter(p=>p.date===date&&p.s===s),p=>p.h)),
+    if(act==='plan'){if(c in bm){const m2={...bm};delete m2[c];setBlockedMap(m2)}const k=D.querySelector('.sub button.on').dataset.k,left=Math.max(0,state.slotHours-sum(state.plans.filter(p=>p.date===date&&p.s===s),p=>p.h)),
         h=Math.min(left,half(+D.querySelector('#ph').value));
       if(!(h>0))return toast('時數請填 0.5 以上');
       const p=state.plans.find(p=>p.date===date&&p.k===k&&p.s===s);if(p)p.h+=h;else state.plans.push({id:uid(),date,k,h,s});
@@ -457,13 +471,17 @@ function entry(){if(!F.reportValidity())return null;const f=new FormData(F),h=ha
   if(!(h>0&&h<=15)){toast('時數請填 0.5 到 15');return null}return {date:f.get('date'),k:f.get('k'),h,note:String(f.get('note')).trim().slice(0,200)}}
 $('addPlan').onclick=()=>{const e=entry();if(!e)return;const p=state.plans.find(p=>p.date===e.date&&p.k===e.k&&p.s===undefined);
   if(p)p.h=Math.min(15,p.h+e.h);else state.plans.push({id:uid(),date:e.date,k:e.k,h:e.h});save();render();toast('已排進計畫')};
-$('addLog').onclick=()=>{const e=entry();if(!e)return;state.logs.push({id:uid(),...e});FE.note.value='';save();render();toast('已記錄 '+S[e.k]+' '+hr(e.h))};
+$('addLog').onclick=()=>{const e=entry();if(!e)return;snap();const got=fillTimeline(state,e.date,e.k,e.h);
+  if(!got){undoSnap=null;return toast('這天的時間軸已經塗滿了')}
+  addNote(state,e.date,e.k,e.note);FE.note.value='';save();render();
+  toast(got<e.h?`時間軸只剩 ${hm(got)} 空檔，已塗入 ${S[e.k]} ${hm(got)}`:`已塗進 ${md(pd(e.date))} 時間軸：${S[e.k]} ${hm(got)}`,true)};
 $('week').onclick=ev=>{const t=ev.target.closest('button');if(!t)return;
   if(t.dataset.day){dd=t.dataset.day;tab='day';try{localStorage.setItem('gs117-tab',tab)}catch(err){}render();window.scrollTo({top:0,behavior:'smooth'});return}
   if(t.dataset.use){const p=state.plans.find(x=>x.id===t.dataset.use);if(!p)return;FE.date.value=p.date;FE.k.value=p.k;FE.h.value=p.h;FE.note.focus();F.scrollIntoView({behavior:'smooth',block:'center'});return}
   snap();
   if(t.dataset.dp){state.plans=state.plans.filter(x=>x.id!==t.dataset.dp);save();render();toast('已刪除計畫',true)}
-  if(t.dataset.dl){state.logs=state.logs.filter(x=>x.id!==t.dataset.dl);save();render();toast('已刪除紀錄',true)}};
+  if(t.dataset.dtl){const [date,k]=t.dataset.dtl.split('|'),tr=state.track[date]||{};for(const i in tr)if(tr[i]===k)delete tr[i];if(!Object.keys(tr).length)delete state.track[date];save();render();toast('已清除這天的 '+S[k]+' 時間軸',true)}};
+$('week').onchange=ev=>{const c=ev.target;if(!c.dataset.pdone)return;const p=state.plans.find(x=>x.id===c.dataset.pdone);if(!p)return;if(c.checked)p.done=true;else delete p.done;save();render()};
 const go=d=>{wk=d;renderWeek()};
 $('prevW').onclick=()=>go(add(wk,-7));$('nextW').onclick=()=>go(add(wk,7));$('thisW').onclick=()=>go(monday(today()));
 $('exam').onchange=e=>{if(e.target.value){state.exam=e.target.value;save();renderTop()}};
@@ -472,7 +490,7 @@ $('export').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(
   l.href=url;l.download=`讀書計畫備份-${iso(today())}.json`;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)};
 $('importBtn').onclick=()=>$('importFile').click();
 $('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;
-  try{const next=clean(JSON.parse(await f.text()));snap();state=next;save();render();toast('已還原備份',true)}
+  try{const next=clean(JSON.parse(await f.text()));migrateLogs(next);snap();state=next;save();render();toast('已還原備份',true)}
   catch(err){toast('匯入失敗：這不是本網站匯出的備份檔')}
   e.target.value=''};
 
