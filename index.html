@@ -84,6 +84,26 @@ dialog hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 dialog .quick button{font-size:12px;padding:2px 8px;border-radius:999px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:10px;display:none;z-index:9;font-size:14px;max-width:92vw}
 #toast button{border-color:currentColor;color:inherit;margin-left:10px;padding:0 8px}
+/* 每日 */
+.dayhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:1px solid var(--line);padding:28px 0 8px}
+.dayhead b{font-size:16px}
+.planner{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:28px;margin-top:18px;align-items:start}
+.box h4{font-size:12px;font-weight:500;color:var(--mute);margin:0 0 6px;letter-spacing:.06em}
+.todo{display:flex;gap:8px;align-items:center;padding:4px 0;font-size:14px}.todo.done>span{color:var(--mute);text-decoration:line-through}
+.todo input{accent-color:var(--ink)}.todo button{border:0;padding:0 4px;color:var(--mute);margin-left:auto}
+.crow{display:grid;grid-template-columns:64px 1fr auto 16px;gap:8px;align-items:center;border-top:1px solid var(--line);padding:6px 0;font-size:14px}
+.crow:last-child{border-bottom:1px solid var(--line)}
+.crow input{border:0;border-radius:0;padding:2px 0;background:none}
+.crow .t{color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
+.circ{width:14px;height:14px;border:1.5px solid var(--line);border-radius:50%}.circ.on{background:var(--c);border-color:var(--c)}
+.brush{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}.brush button{font-size:12px;padding:2px 8px;border-radius:999px}.brush button.on{border-color:var(--ink);font-weight:600}
+.tl{display:grid;grid-template-columns:28px repeat(6,1fr);border-left:1px solid var(--line);border-top:1px solid var(--line);user-select:none;-webkit-user-select:none;touch-action:pan-y}
+.tl>div{height:21px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);font-size:11px;color:var(--mute);display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+.tl .h{cursor:pointer}.tl .h:hover{color:var(--ink)}
+.tl .m{cursor:pointer}.tl .m:hover{background:var(--soft)}.tl .m.f{background:var(--c)}
+textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;font-size:14px;background:var(--bg);color:inherit;resize:vertical}
+.day .dh .link{font-size:14px;font-weight:600;color:var(--ink)}
+@media (max-width:640px){.planner{grid-template-columns:1fr}}
 @media (max-width:520px){.wrap{padding:28px 12px 64px}.subj{grid-template-columns:96px 1fr 80px;gap:8px}form.entry{grid-template-columns:1fr 1fr}form.entry input[name=h]{grid-column:1/-1}
 .cal{grid-template-columns:22px repeat(7,minmax(0,1fr));gap:2px}.slot{min-height:64px;padding:2px;font-size:10px}.slot .pb{padding:0 2px;border-left-width:2px}.cal .sl{font-size:11px}}
 </style>
@@ -95,7 +115,7 @@ dialog .quick button{font-size:12px;padding:2px 8px;border-radius:999px}
   <div style="text-align:right"><div><span class="count" id="days"></span> <span class="mute">天</span></div><input type="date" id="exam" aria-label="考試日期"></div>
 </header>
 
-<nav class="tabs" id="tabs"><button data-t="total">總進度</button><button data-t="week">本週</button><button data-t="phases">長期規劃</button><button data-t="info">考試資訊</button></nav>
+<nav class="tabs" id="tabs"><button data-t="total">總進度</button><button data-t="week">本週</button><button data-t="day">每日</button><button data-t="phases">長期規劃</button><button data-t="info">考試資訊</button></nav>
 
 <section data-tab="total">
 <h2>總進度</h2>
@@ -133,6 +153,19 @@ dialog .quick button{font-size:12px;padding:2px 8px;border-radius:999px}
 </form>
 <div class="mute">點計畫裡的項目，可以直接帶入表單再記錄。</div>
 <div id="week" style="margin-top:14px"></div>
+</section>
+
+<section data-tab="day">
+<div class="dayhead"><div class="row"><button class="link" id="prevD" aria-label="前一天">‹</button><b id="dDate"></b><button class="link" id="nextD" aria-label="後一天">›</button><button class="link" id="todayD">今天</button></div><b id="dDay"></b></div>
+<div class="planner">
+ <div>
+  <div class="box"><h4>TO DO</h4><div id="todos"></div><form id="todoF" class="row" style="margin-top:6px" autocomplete="off"><input name="t" maxlength="60" placeholder="新增待辦" style="flex:1"><button>新增</button></form></div>
+  <div class="box" style="margin-top:26px"><h4>科目 · 內容</h4><div id="contents"></div></div>
+  <div class="box" style="margin-top:26px"><h4>備註</h4><textarea id="dayNote" maxlength="1000" placeholder="今天的心得、明天要接著讀的地方"></textarea></div>
+ </div>
+ <div class="box"><h4>時間軸 · 每格 10 分鐘</h4><div class="brush" id="brush"></div><div class="tl" id="tl"></div><div class="mute" id="tlSum" style="margin-top:8px"></div>
+ <div class="mute" style="margin-top:4px">選科目後點格子或拖曳塗色，點左邊時間整列填滿。塗色的時間會自動算進已讀。</div></div>
+</div>
 </section>
 
 <section data-tab="phases">
@@ -188,7 +221,7 @@ const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
 const ISO=/^\d{4}-\d{2}-\d{2}$/,CELL=/^[0-6]-[0-2]$/;
 
 /* ---------- 資料 ---------- */
-const blank=()=>({v:3,exam:'2028-02-01',target:15,plans:[],logs:[],slotHours:3,basis:'ratio',template:{},weeks:{}});
+const blank=()=>({v:3,exam:'2028-02-01',target:15,plans:[],logs:[],slotHours:3,basis:'ratio',template:{},weeks:{},track:{},notes:{},todos:{},dayNote:{}});
 function cleanMap(m){const o={};if(m&&typeof m==='object')for(const [c,r] of Object.entries(m))if(CELL.test(c))o[c]=String(r??'').slice(0,30);return o}
 function clean(o){
   if(o&&o.v===2)return fromV2(o);
@@ -200,7 +233,12 @@ function clean(o){
   if(['ratio','min'].includes(o.basis))s.basis=o.basis;
   s.template=cleanMap(o.template);
   for(const [k,w] of Object.entries(o.weeks||{}))if(ISO.test(k)&&w)s.weeks[k]={blocked:cleanMap(w.blocked)};
-  s.plans=o.plans.filter(p=>p&&ISO.test(p.date)&&S[p.k]&&h(p.h)).map(p=>{const x={id:String(p.id).replace(/\W/g,'')||uid(),date:p.date,k:p.k,h:h(p.h)};if([0,1,2].includes(p.s))x.s=p.s;return x});
+  s.plans=o.plans.filter(p=>p&&ISO.test(p.date)&&S[p.k]&&h(p.h)).map(p=>{const x={id:String(p.id).replace(/\W/g,'')||uid(),date:p.date,k:p.k,h:h(p.h)};if([0,1,2].includes(p.s))x.s=p.s;if(p.done)x.done=true;return x});
+  const obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{};
+  for(const [d,t] of Object.entries(obj(o.track))){if(!ISO.test(d))continue;const m={};for(const [i,k] of Object.entries(obj(t)))if(/^\d+$/.test(i)&&+i<144&&S[k])m[+i]=k;if(Object.keys(m).length)s.track[d]=m}
+  for(const [d,n] of Object.entries(obj(o.notes))){if(!ISO.test(d))continue;const m={};for(const [k,v] of Object.entries(obj(n)))if(S[k]&&v)m[k]=String(v).slice(0,200);s.notes[d]=m}
+  for(const [d,a] of Object.entries(obj(o.todos)))if(ISO.test(d)&&Array.isArray(a))s.todos[d]=a.filter(x=>x&&x.t).map(x=>({id:String(x.id).replace(/\W/g,'')||uid(),t:String(x.t).slice(0,60),done:!!x.done}));
+  for(const [d,v] of Object.entries(obj(o.dayNote)))if(ISO.test(d)&&v)s.dayNote[d]=String(v).slice(0,1000);
   s.logs=o.logs.filter(l=>l&&ISO.test(l.date)&&S[l.k]&&h(l.h)).map(l=>({id:String(l.id).replace(/\W/g,'')||uid(),date:l.date,k:l.k,h:h(l.h),note:String(l.note||'').slice(0,200)}));
   return s;
 }
@@ -222,8 +260,13 @@ try{const raw=localStorage.getItem(KEY);
 }catch(e){storageOK=false}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));storageOK=true}catch(e){storageOK=false;toast('瀏覽器無法儲存，請先匯出備份')}}
 
-let wk=monday(today()),tab='week';
-try{const t=localStorage.getItem('gs117-tab');if(['total','week','phases','info'].includes(t))tab=t}catch(e){}
+let wk=monday(today()),tab='week',dd=iso(today()),brush='cs';
+const hm=h=>{const m=Math.round(h*60),H=Math.floor(m/60),M=m%60;return H&&M?`${H}h${M}m`:H?`${H}h`:`${M}m`};
+function allLogs(){const out=[...state.logs];
+  for(const [date,t] of Object.entries(state.track)){const c={};Object.values(t).forEach(k=>c[k]=(c[k]||0)+1);
+    for(const k in c)out.push({id:'tl-'+date+k,date,k,h:c[k]/6,note:(state.notes[date]||{})[k]||'',tl:true})}
+  return out}
+try{const t=localStorage.getItem('gs117-tab');if(['total','week','day','phases','info'].includes(t))tab=t}catch(e){}
 const planIndex=()=>Math.max(0,Math.min(WEEKS.length-1,Math.floor((wk-START)/(7*DAY))));
 const weekDates=()=>Array.from({length:7},(_,i)=>iso(add(wk,i)));
 const blockedMap=()=>(state.weeks[iso(wk)]||{}).blocked||{};
@@ -248,7 +291,7 @@ function renderTop(){
   $('days').textContent=Math.max(0,Math.ceil((pd(state.exam)-today())/DAY));$('exam').value=state.exam;
   const plan={},done={};for(const k in S){plan[k]=0;done[k]=0}
   P.forEach(p=>{for(const k in p.r)plan[k]+=p.w*state.target*p.r[k]/100});
-  state.logs.forEach(l=>done[l.k]+=l.h);
+  allLogs().forEach(l=>done[l.k]+=l.h);
   const pct=(x,y)=>y?Math.min(100,x/y*100):0,D=sum(Object.values(done),x=>x),T=sum(Object.values(plan),x=>x);
   $('totalTxt').textContent=`已讀 ${hr(D)}，規劃約 ${Math.round(T)}h`;$('totalPct').textContent=pct(D,T).toFixed(1)+'%';$('totalBar').style.width=pct(D,T)+'%';
   $('subs').innerHTML=Object.keys(S).map(k=>`<div class="subj ${k}"><span><span class="dot"></span>${S[k]}</span><div class="bar"><i style="width:${pct(done[k],plan[k])}%"></i></div><span class="num">${hr(done[k])} / ${Math.round(plan[k])}h</span></div>`).join('');
@@ -272,17 +315,17 @@ function renderWeek(){
   $('range').textContent=`${md(wk)} – ${md(add(wk,6))}`;
   $('phaseLbl').textContent=wk<START?`${md(START)} 開始第 1 週 · ${p.n}`:`第 ${i+1} / ${WEEKS.length} 週 · ${p.n}`;
   renderCal();
-  const inW=x=>dates.includes(x.date);
-  $('sum').innerHTML=Object.keys(S).map(k=>{const pl=sum(state.plans.filter(x=>inW(x)&&x.k===k),x=>x.h),lg=sum(state.logs.filter(x=>inW(x)&&x.k===k),x=>x.h);
+  const inW=x=>dates.includes(x.date),LOGS=allLogs();
+  $('sum').innerHTML=Object.keys(S).map(k=>{const pl=sum(state.plans.filter(x=>inW(x)&&x.k===k),x=>x.h),lg=sum(LOGS.filter(x=>inW(x)&&x.k===k),x=>x.h);
     if(!(k in sg)&&!pl&&!lg)return '';return `<tr class="${k}"><td><span class="dot"></span>${S[k]}</td><td>${k in sg?hr(sg[k]):'—'}</td><td>${pl?hr(pl):'—'}</td><td>${lg?hr(lg):'—'}</td></tr>`}).join('')
-    +`<tr><td class="mute">合計</td><td>${hr(c.lim)}</td><td>${hr(sum(state.plans.filter(inW),x=>x.h))}</td><td><b>${hr(sum(state.logs.filter(inW),x=>x.h))}</b></td></tr>`;
+    +`<tr><td class="mute">合計</td><td>${hr(c.lim)}</td><td>${hr(sum(state.plans.filter(inW),x=>x.h))}</td><td><b>${hr(sum(LOGS.filter(inW),x=>x.h))}</b></td></tr>`;
   const ds=document.querySelector('#f [name=date]'),keep=dates.includes(ds.value)?ds.value:dates.includes(tdy)?tdy:dates[0];
   ds.innerHTML=dates.map((d,j)=>`<option value="${d}">週${WD[j]} ${md(pd(d))}${d===tdy?'（今天）':''}</option>`).join('');ds.value=keep;
   $('week').innerHTML=dates.map((d,j)=>{
-    const pl=state.plans.filter(x=>x.date===d).sort((a,b)=>(a.s??9)-(b.s??9)),lg=state.logs.filter(x=>x.date===d),got=k=>sum(lg.filter(x=>x.k===k),x=>x.h);
-    return `<div class="day${d===tdy?' today':''}"><div class="dh"><b>週${WD[j]} ${md(pd(d))}</b><span class="mute">${lg.length?'已讀 '+hr(sum(lg,x=>x.h)):''}</span></div>
-    ${pl.length?`<div class="chips">${pl.map(x=>`<span class="chip ${x.k}${got(x.k)>=sum(pl.filter(y=>y.k===x.k),y=>y.h)?' ok':''}"><button class="use" data-use="${x.id}" title="帶入表單"><span class="dot"></span>${x.s!==undefined?SLS[x.s]+' · ':''}${SHORT[x.k]} ${hr(x.h)}</button><button data-dp="${x.id}" aria-label="刪除計畫">×</button></span>`).join('')}</div>`:''}
-    ${lg.map(x=>`<div class="log ${x.k}"><span class="dot"></span><span>${S[x.k]} ${hr(x.h)}</span><span class="note">${esc(x.note)}</span><button data-dl="${x.id}" aria-label="刪除紀錄">刪除</button></div>`).join('')}
+    const pl=state.plans.filter(x=>x.date===d).sort((a,b)=>(a.s??9)-(b.s??9)),lg=LOGS.filter(x=>x.date===d),got=k=>sum(lg.filter(x=>x.k===k),x=>x.h);
+    return `<div class="day${d===tdy?' today':''}"><div class="dh"><button class="link" data-day="${d}" title="打開每日計畫表">週${WD[j]} ${md(pd(d))} ›</button><span class="mute">${lg.length?'已讀 '+hr(sum(lg,x=>x.h)):''}</span></div>
+    ${pl.length?`<div class="chips">${pl.map(x=>`<span class="chip ${x.k}${x.done||got(x.k)>=sum(pl.filter(y=>y.k===x.k),y=>y.h)?' ok':''}"><button class="use" data-use="${x.id}" title="帶入表單"><span class="dot"></span>${x.s!==undefined?SLS[x.s]+' · ':''}${SHORT[x.k]} ${hr(x.h)}</button><button data-dp="${x.id}" aria-label="刪除計畫">×</button></span>`).join('')}</div>`:''}
+    ${lg.map(x=>`<div class="log ${x.k}"><span class="dot"></span><span>${S[x.k]} ${x.tl?'⏱ '+hm(x.h):hr(x.h)}</span><span class="note">${esc(x.note)}</span>${x.tl?'':`<button data-dl="${x.id}" aria-label="刪除紀錄">刪除</button>`}</div>`).join('')}
     ${!pl.length&&!lg.length?'<span class="mute">—</span>':''}</div>`}).join('');
 }
 function renderPhases(){
@@ -299,7 +342,61 @@ const INFO={
 '撞期提醒':`<p>116 學年度筆試：中央 2027/1/29、政大 2027/2/1–2。</p><p>政大兩組能否同時報考，簡章未寫明；要確認兩組考試節次是否衝突。</p><p class="mute">117 學年度日期尚未公布。</p>`,
 '課程資源':`<ul><li>計概：大碩數位課程｜${a(NET,'網路')}｜${a(DBL,'資料庫')}</li><li>資結：大碩數位課程；演算法：雲端課程</li><li>MIS：資管導論現場課</li><li>英文：托福雲端課程（聽說讀寫）</li><li>統計：${a(STAT,'統計課程影片')}</li></ul>`};
 function renderInfo(){$('info').innerHTML=Object.entries(INFO).map(([n,h])=>`<details><summary><b style="font-weight:500">${n}</b></summary><div>${h}</div></details>`).join('')}
-function render(){renderTabs();renderTop();renderWeek()}
+function render(){renderTabs();renderTop();renderWeek();renderDay()}
+
+/* ---------- 每日計畫表 ---------- */
+function renderDay(){
+  const date=pd(dd),diff=Math.ceil((pd(state.exam)-date)/DAY);
+  $('dDate').textContent=`${date.getFullYear()}/${md(date)} (${WD[(date.getDay()+6)%7]})`;
+  $('dDay').textContent=diff>0?`D-${diff}`:diff===0?'D-Day':`D+${-diff}`;
+  const pl=state.plans.filter(p=>p.date===dd).sort((a,b)=>(a.s??9)-(b.s??9)),LG=allLogs().filter(l=>l.date===dd),got=k=>sum(LG.filter(l=>l.k===k),l=>l.h);
+  const planH=k=>sum(pl.filter(p=>p.k===k),p=>p.h);
+  const todos=state.todos[dd]||[];
+  $('todos').innerHTML=pl.map(p=>{const met=got(p.k)>=planH(p.k),on=p.done||met;
+      return `<label class="todo ${p.k}${on?' done':''}"><input type="checkbox" data-pd="${p.id}" ${on?'checked':''} ${met?'disabled':''}><span><span class="dot"></span>${p.s!==undefined?SL[p.s]+' · ':''}${S[p.k]} ${hr(p.h)}</span></label>`}).join('')
+    +todos.map(t=>`<label class="todo${t.done?' done':''}"><input type="checkbox" data-td="${t.id}" ${t.done?'checked':''}><span>${esc(t.t)}</span><button type="button" data-tdx="${t.id}" aria-label="刪除待辦">×</button></label>`).join('')
+    ||'<div class="mute">還沒有待辦。在「本週」排的計畫會自動出現在這裡。</div>';
+  const ks=Object.keys(S).filter(k=>planH(k)||got(k)||(state.notes[dd]||{})[k]);
+  $('contents').innerHTML=ks.length?ks.map(k=>{const g=got(k),ph=planH(k);
+      return `<div class="crow ${k}"><span><span class="dot"></span>${SHORT[k]}</span><input data-nk="${k}" maxlength="200" value="${esc((state.notes[dd]||{})[k]||'')}" placeholder="讀了什麼、讀到哪裡" aria-label="${S[k]} 內容"><span class="t">${hm(g)}${ph?' / '+hr(ph):''}</span><span class="circ${(ph?g>=ph:g>0)?' on':''}" title="${ph?'讀滿計畫時數會變實心':'有讀就會變實心'}"></span></div>`}).join('')
+    :'<div class="mute">塗右邊的時間軸，或在「本週」排計畫，科目就會出現在這裡。</div>';
+  if(document.activeElement!==$('dayNote'))$('dayNote').value=state.dayNote[dd]||'';
+  $('brush').innerHTML=Object.keys(S).map(k=>`<button class="${k}${brush===k?' on':''}" data-b="${k}"><span class="dot"></span>${SHORT[k]}</button>`).join('')+`<button data-b="x" class="${brush==='x'?'on':''}">橡皮擦</button>`;
+  const t=state.track[dd]||{};let h='<div></div>'+[10,20,30,40,50,60].map(m=>`<div>${m}</div>`).join('');
+  for(let r=0;r<24;r++){h+=`<div class="h" data-r="${r}">${String((5+r)%24).padStart(2,'0')}</div>`;
+    for(let c=0;c<6;c++){const i=r*6+c,k=t[i];h+=`<div class="m${k?' f '+k:''}" data-i="${i}"></div>`}}
+  $('tl').innerHTML=h;renderTlSum();
+}
+function renderTlSum(){const t=state.track[dd]||{},c={};Object.values(t).forEach(k=>c[k]=(c[k]||0)+1);const n=Object.keys(t).length;
+  $('tlSum').innerHTML=n?Object.keys(S).filter(k=>c[k]).map(k=>`<span class="${k}" style="margin-right:10px"><span class="dot"></span>${SHORT[k]} ${hm(c[k]/6)}</span>`).join('')+`<br>合計 ${hm(n/6)}`:'今天還沒有塗色'}
+function paintCell(el,mode){const i=+el.dataset.i,t=state.track[dd]||(state.track[dd]={});
+  if(mode==='erase'){delete t[i];el.className='m'}else{t[i]=brush;el.className='m f '+brush}
+  if(!Object.keys(t).length)delete state.track[dd]}
+let tlMode=null,lastPT='mouse';
+const TL=$('tl');
+TL.addEventListener('pointerdown',e=>{lastPT=e.pointerType;const m=e.target.closest('.m');if(!m||e.pointerType==='touch'||e.button>0)return;
+  e.preventDefault();const cur=(state.track[dd]||{})[m.dataset.i];tlMode=brush==='x'||cur===brush?'erase':'paint';paintCell(m,tlMode)});
+document.addEventListener('pointermove',e=>{if(!tlMode)return;const m=document.elementFromPoint(e.clientX,e.clientY)?.closest('#tl .m');if(m)paintCell(m,tlMode)});
+const tlStop=()=>{if(!tlMode)return;tlMode=null;save();render()};
+document.addEventListener('pointerup',tlStop);document.addEventListener('pointercancel',tlStop);
+TL.addEventListener('click',e=>{const h=e.target.closest('.h'),m=e.target.closest('.m');
+  if(h){const r=+h.dataset.r,cells=[...TL.querySelectorAll('.m')].slice(r*6,r*6+6),t=state.track[dd]||{};
+    const mode=brush==='x'||cells.every(c=>t[c.dataset.i]===brush)?'erase':'paint';cells.forEach(c=>paintCell(c,mode));save();render();return}
+  if(m&&lastPT==='touch'){const cur=(state.track[dd]||{})[m.dataset.i];paintCell(m,brush==='x'||cur===brush?'erase':'paint');save();render()}});
+$('brush').onclick=e=>{const b=e.target.closest('button');if(!b)return;brush=b.dataset.b;renderDay()};
+const goD=d=>{dd=d;renderDay()};
+$('prevD').onclick=()=>goD(iso(add(pd(dd),-1)));$('nextD').onclick=()=>goD(iso(add(pd(dd),1)));$('todayD').onclick=()=>goD(iso(today()));
+$('todos').onchange=e=>{const c=e.target;
+  if(c.dataset.pd){const p=state.plans.find(x=>x.id===c.dataset.pd);if(p){if(c.checked)p.done=true;else delete p.done}}
+  if(c.dataset.td){const t=(state.todos[dd]||[]).find(x=>x.id===c.dataset.td);if(t)t.done=c.checked}
+  save();render()};
+$('todos').onclick=e=>{const b=e.target.closest('[data-tdx]');if(!b)return;e.preventDefault();snap();
+  state.todos[dd]=(state.todos[dd]||[]).filter(x=>x.id!==b.dataset.tdx);if(!state.todos[dd].length)delete state.todos[dd];save();render();toast('已刪除待辦',true)};
+$('todoF').onsubmit=e=>{e.preventDefault();const v=e.target.elements.t.value.trim().slice(0,60);if(!v)return;
+  (state.todos[dd]||(state.todos[dd]=[])).push({id:uid(),t:v,done:false});e.target.reset();save();render()};
+$('contents').onchange=e=>{const k=e.target.dataset.nk;if(!k)return;const n=state.notes[dd]||(state.notes[dd]={}),v=e.target.value.trim().slice(0,200);
+  if(v)n[k]=v;else delete n[k];if(!Object.keys(n).length)delete state.notes[dd];save();renderWeek()};
+let noteT;$('dayNote').oninput=e=>{clearTimeout(noteT);noteT=setTimeout(()=>{const v=e.target.value.slice(0,1000);if(v.trim())state.dayNote[dd]=v;else delete state.dayNote[dd];save()},400)};
 
 /* ---------- 週曆格子 ---------- */
 const D=$('dlg');
@@ -362,6 +459,7 @@ $('addPlan').onclick=()=>{const e=entry();if(!e)return;const p=state.plans.find(
   if(p)p.h=Math.min(15,p.h+e.h);else state.plans.push({id:uid(),date:e.date,k:e.k,h:e.h});save();render();toast('已排進計畫')};
 $('addLog').onclick=()=>{const e=entry();if(!e)return;state.logs.push({id:uid(),...e});FE.note.value='';save();render();toast('已記錄 '+S[e.k]+' '+hr(e.h))};
 $('week').onclick=ev=>{const t=ev.target.closest('button');if(!t)return;
+  if(t.dataset.day){dd=t.dataset.day;tab='day';try{localStorage.setItem('gs117-tab',tab)}catch(err){}render();window.scrollTo({top:0,behavior:'smooth'});return}
   if(t.dataset.use){const p=state.plans.find(x=>x.id===t.dataset.use);if(!p)return;FE.date.value=p.date;FE.k.value=p.k;FE.h.value=p.h;FE.note.focus();F.scrollIntoView({behavior:'smooth',block:'center'});return}
   snap();
   if(t.dataset.dp){state.plans=state.plans.filter(x=>x.id!==t.dataset.dp);save();render();toast('已刪除計畫',true)}
