@@ -5,363 +5,242 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>117 學年度資管所考試讀書計畫</title>
 <style>
-:root{--bg:#f7f7f8;--card:#fff;--ink:#18181b;--mute:#71717a;--line:#e7e7ea;--soft:#f1f1f3;--acc:#5b5bd6;--shadow:0 1px 2px #0000000a,0 8px 24px #0000000a;
---cs:#2563eb;--ds:#7c3aed;--mis:#15803d;--en:#c2620a;--st:#db2777}
-@media (prefers-color-scheme:dark){:root{--bg:#0f0f11;--card:#18181b;--ink:#ededef;--mute:#9b9ba4;--line:#2a2a30;--soft:#222227;--acc:#8b8bf5;--shadow:none;
---cs:#6ea8fe;--ds:#b79cff;--mis:#5fd08a;--en:#f5a85b;--st:#f58bc0}}
+:root{--bg:#fff;--ink:#111;--mute:#8a8a8f;--line:#ececef;--soft:#f6f6f7;
+--cs:#4a6fa5;--ds:#8668b0;--mis:#4c8a68;--en:#c0803f;--st:#c2607c}
+@media (prefers-color-scheme:dark){:root{--bg:#121214;--ink:#ececee;--mute:#8d8d94;--line:#26262b;--soft:#1b1b1f;
+--cs:#7fa3d9;--ds:#b39ae0;--mis:#79c29a;--en:#e3a868;--st:#e68fa8}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","Microsoft JhengHei",sans-serif}
-.wrap{max-width:1120px;margin:auto;padding:20px 14px 56px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","Microsoft JhengHei",sans-serif}
+.wrap{max-width:680px;margin:auto;padding:40px 20px 72px}
+h1{font-size:20px;font-weight:600;margin:0;letter-spacing:-.01em}
+h2{font-size:13px;font-weight:500;color:var(--mute);margin:44px 0 14px;letter-spacing:.04em}
+.mute{color:var(--mute);font-size:13px}
 button,input,select{font:inherit;color:inherit}
-button,.btn{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer;white-space:nowrap}
-button:hover{background:var(--soft)}button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
-input,select{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:5px 9px;min-width:0}
-input[type=checkbox]{accent-color:var(--acc)}
-:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:16px;min-width:0}
-.mute{color:var(--mute);font-size:13px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
-h1{font-size:21px;margin:0;letter-spacing:-.01em}h2{font-size:16px;margin:0 0 10px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.stats b{font-size:34px;line-height:1.15;letter-spacing:-.02em;display:block}
-.bar{height:7px;border-radius:9px;background:var(--soft);overflow:hidden}.bar i{display:block;height:100%;background:var(--c,var(--acc));border-radius:9px;transition:width .3s}
-.subs{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:12px}
-.dot{display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--c);margin-right:6px}
+button{background:none;border:1px solid var(--line);border-radius:8px;padding:5px 12px;cursor:pointer}
+button:hover{border-color:var(--mute)}
+button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.link{border:0;padding:0;color:var(--mute);font-size:13px}button.link:hover{color:var(--ink)}
+input,select{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 9px;min-width:0}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.between{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+header .count{font-size:40px;font-weight:600;letter-spacing:-.03em;line-height:1}
+header input[type=date]{border:0;padding:0;color:var(--mute);font-size:13px;background:none}
+.bar{height:3px;background:var(--line);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--c,var(--ink))}
 .cs{--c:var(--cs)}.ds{--c:var(--ds)}.mis{--c:var(--mis)}.en{--c:var(--en)}.st{--c:var(--st)}
-.toolbar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:22px 0 10px}
-.seg{display:inline-flex;background:var(--soft);border-radius:10px;padding:3px;gap:3px}
-.seg button{border:0;background:transparent}.seg button.on{background:var(--card);box-shadow:0 1px 3px #0002;font-weight:600}
-.plan{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;align-items:start}
-.grid{display:grid;grid-template-columns:42px repeat(7,minmax(0,1fr));grid-template-rows:auto repeat(15,34px);gap:3px;user-select:none;-webkit-user-select:none}
-.hd{text-align:center;font-size:12px;border:0;background:transparent;padding:2px 0;line-height:1.3;white-space:normal}
-.hd.today{color:var(--acc);font-weight:700}
-.tm{white-space:nowrap;font-size:11px;color:var(--mute);text-align:right;padding-right:4px;align-self:start;border:0;background:transparent;line-height:1.2}
-.cell{border-radius:6px;background:var(--soft);cursor:pointer;border:0;padding:0}
-.cell:hover{box-shadow:inset 0 0 0 1.5px var(--acc)}
-.cell.off{background:repeating-linear-gradient(45deg,var(--line) 0 4px,transparent 4px 8px),var(--soft)}
-.paint .cell{touch-action:none}
-.blk{z-index:1;border-radius:7px;border-left:3px solid var(--c);background:var(--card);background:color-mix(in srgb,var(--c) 15%,var(--card));padding:2px 4px;font-size:11px;line-height:1.25;overflow:hidden;cursor:pointer;min-width:0}
-.blk b{color:var(--c);display:flex;align-items:center;gap:3px;white-space:nowrap}.blk input{margin:0;width:14px;height:14px;flex:none}
-.blk span{display:block;overflow:hidden;max-height:2.5em}.blk.done{opacity:.5}.blk.done span{text-decoration:line-through}
-.blocking .blk{opacity:.35;pointer-events:none}
-.task{border:1px solid var(--line);border-left:4px solid var(--c);border-radius:10px;padding:9px 10px;margin-bottom:8px;cursor:grab}
-.task.sel{box-shadow:0 0 0 2px var(--c)}.task button{padding:0 9px;border-radius:6px}
-.tag{font-size:12px;font-weight:700;color:var(--c)}
-form.add{display:grid;grid-template-columns:1fr 70px;gap:6px;margin-top:10px}form.add input[name=title]{grid-column:1/-1}form.add button{grid-column:1/-1}
-details{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-top:8px;padding:0 14px}
-summary{cursor:pointer;padding:12px 0;font-weight:600}details>div{padding-bottom:14px}
-details.now{border-color:var(--acc)}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px;align-items:start}
-.tabs{display:flex;gap:4px;overflow-x:auto;margin-bottom:10px}.tabs button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
-a{color:var(--acc)}ul{margin:6px 0;padding-left:20px}
-#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:9px 14px;border-radius:10px;display:none;z-index:9;max-width:92vw;font-size:14px}
-#toast button{background:transparent;color:inherit;border-color:currentColor;margin-left:10px;padding:1px 8px}
-dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:18px;width:min(340px,92vw)}dialog::backdrop{background:#0006}
-@media (max-width:900px){.plan,.two{grid-template-columns:minmax(0,1fr)}.subs{grid-template-columns:1fr 1fr}}
-@media (max-width:600px){.stats{grid-template-columns:1fr 1fr}.stats .card:last-child{grid-column:1/-1}.card{padding:12px}.grid{grid-template-columns:30px repeat(7,minmax(0,1fr));gap:2px}.blk{padding:2px;border-left-width:2px}.blk span{display:none}.blk b{flex-direction:column;align-items:flex-start;gap:1px;font-size:10px}.tm{white-space:pre-line!important;font-size:10px;padding-right:2px}}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--c);margin-right:7px;vertical-align:1px;flex:none}
+.subj{display:grid;grid-template-columns:120px 1fr 92px;gap:12px;align-items:center;padding:5px 0;font-size:14px}
+.subj .num{text-align:right;color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th{font-weight:500;color:var(--mute);font-size:12px;text-align:right;padding:0 0 6px}th:first-child{text-align:left}
+td{padding:6px 0;border-top:1px solid var(--line);text-align:right}td:first-child{text-align:left}
+form.entry{display:grid;grid-template-columns:1fr 1fr 80px;gap:8px;margin:18px 0 6px}
+form.entry input[name=note]{grid-column:1/-1}
+form.entry .row{grid-column:1/-1;justify-content:flex-end}
+.day{padding:14px 0;border-top:1px solid var(--line)}
+.day.today .dh b::after{content:"今天";font-size:11px;font-weight:500;color:var(--bg);background:var(--ink);border-radius:4px;padding:1px 5px;margin-left:8px;vertical-align:2px}
+.dh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}.dh b{font-weight:600;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}
+.chip{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;padding:2px 4px 2px 10px;font-size:13px}
+.chip.ok{color:var(--mute);text-decoration:line-through}
+.chip button{border:0;padding:0 6px;color:var(--mute);font-size:13px}
+.chip .use{padding:0;color:inherit;text-decoration:inherit}
+.log{display:flex;gap:4px;align-items:baseline;font-size:14px;padding:3px 0}
+.log .note{color:var(--mute);margin-left:6px;flex:1;min-width:0;overflow-wrap:anywhere}
+.log button{border:0;padding:0 2px;color:var(--mute);opacity:0;font-size:13px}.log:hover button,.log button:focus{opacity:1}
+@media (hover:none){.log button{opacity:1}}
+details{border-top:1px solid var(--line)}details:last-of-type{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;padding:12px 0;list-style:none;display:flex;justify-content:space-between;gap:10px}
+summary::-webkit-details-marker{display:none}summary::after{content:"+";color:var(--mute)}details[open] summary::after{content:"−"}
+details>div{padding:0 0 16px;font-size:14px}details p{margin:6px 0}details ul{margin:6px 0;padding-left:18px}
+.now summary b::after{content:"目前";font-size:11px;color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:0 5px;margin-left:8px;font-weight:500}
+a{color:inherit}
+footer{margin-top:48px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:10px;display:none;z-index:9;font-size:14px;max-width:92vw}
+#toast button{border-color:currentColor;color:inherit;margin-left:10px;padding:0 8px}
+@media (max-width:520px){.wrap{padding-top:28px}.subj{grid-template-columns:96px 1fr 80px;gap:8px}form.entry{grid-template-columns:1fr 1fr}form.entry input[name=h]{grid-column:1/-1}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header>
-  <div><h1>117 學年度資管所考試讀書計畫</h1><div class="mute">台大 · 政大 · 中央 · 清大資應 · 陽明交大</div></div>
-  <div class="row"><button id="export">匯出備份 (JSON)</button><button id="importBtn">匯入還原</button><input type="file" id="importFile" accept=".json,application/json" hidden></div>
+<header class="between">
+  <div><h1>資管所考試讀書計畫</h1><div class="mute">117 學年度 · 台大 · 政大 · 中央 · 清大資應 · 陽明交大</div></div>
+  <div style="text-align:right"><div><span class="count" id="days"></span> <span class="mute">天</span></div><input type="date" id="exam" aria-label="考試日期"></div>
 </header>
 
-<section class="stats">
-  <div class="card"><div class="mute">距離考試</div><b><span id="days"></span> <small style="font-size:15px">天</small></b><input type="date" id="exam" aria-label="考試日期"></div>
-  <div class="card"><div class="mute">總體複習進度（完成時數）</div><b id="overall"></b><div class="bar"><i id="overallBar"></i></div><div class="mute" id="overallSub" style="margin-top:6px"></div></div>
-  <div class="card"><div class="mute" id="weekLabel"></div><b><span id="sched"></span> <small style="font-size:15px">／ <input type="number" id="target" min="1" max="80" style="width:64px" aria-label="每週目標時數"> 小時</small></b><div class="bar"><i id="schedBar"></i></div><div class="mute" id="doneRate" style="margin-top:6px"></div></div>
-</section>
-<section class="card subs" id="subs"></section>
+<h2>總進度</h2>
+<div class="between" style="margin-bottom:8px"><span id="totalTxt"></span><span class="mute" id="totalPct"></span></div>
+<div class="bar"><i id="totalBar"></i></div>
+<div id="subs" style="margin-top:14px"></div>
 
-<div class="toolbar">
-  <div class="row"><button id="prevW" aria-label="上一週">‹</button><strong id="range"></strong><button id="nextW" aria-label="下一週">›</button><button id="thisW">本週</button><button id="upW">下週</button></div>
-  <div class="seg"><button id="s1">① 不可用時間</button><button id="s2">② 排讀書計畫</button></div>
+<h2>本週</h2>
+<div class="between">
+  <div class="row"><button class="link" id="prevW" aria-label="上一週">‹ 上週</button><b id="range"></b><button class="link" id="nextW" aria-label="下一週">下週 ›</button><button class="link" id="thisW">回本週</button></div>
+  <span class="mute" id="phaseLbl"></span>
 </div>
+<table style="margin-top:16px"><thead><tr><th>科目</th><th>建議</th><th>已排</th><th>已讀</th></tr></thead><tbody id="sum"></tbody></table>
 
-<main class="plan">
-  <div class="card">
-    <div class="row" style="justify-content:space-between;margin-bottom:10px"><span id="free" style="font-weight:600"></span><div class="row" id="tools"></div></div>
-    <div class="grid" id="grid"></div>
-    <div class="mute" id="hint" style="margin-top:10px"></div>
-  </div>
-  <aside class="card" id="side"></aside>
-</main>
+<form class="entry" id="f" autocomplete="off">
+  <select name="date" aria-label="日期"></select>
+  <select name="k" aria-label="科目"></select>
+  <input name="h" type="number" min="0.5" max="15" step="0.5" value="1" aria-label="小時" required>
+  <input name="note" maxlength="200" placeholder="備註：讀了什麼、讀到哪裡（選填）">
+  <div class="row"><button type="button" id="addPlan">排進計畫</button><button type="button" id="addLog" class="pri">記錄已讀</button></div>
+</form>
+<div class="mute">點計畫裡的項目，可以直接帶入表單再記錄。</div>
+<div id="week" style="margin-top:14px"></div>
 
-<div class="two">
-  <section><h2>五階段長期規劃</h2><div id="phases"></div></section>
-  <section><h2>考試資訊</h2><div class="card"><div class="tabs" id="tabs"></div><div id="info"></div></div></section>
-</div>
+<h2>長期規劃</h2>
+<div id="phases"></div>
+
+<h2>考試資訊</h2>
+<div id="info"></div>
+
+<footer class="between">
+  <label class="mute">每週目標 <input type="number" id="target" min="1" max="80" style="width:60px"> 小時</label>
+  <div class="row"><button class="link" id="export">匯出備份</button><button class="link" id="importBtn">匯入還原</button><input type="file" id="importFile" accept=".json,application/json" hidden></div>
+</footer>
 </div>
 <div id="toast" role="status"></div>
-<dialog id="dlg"></dialog>
 
 <script>
 'use strict';
-const KEY='gs117-v2',DAY=864e5,START=new Date(2026,11,14),HOURS=Array.from({length:15},(_,i)=>i+8),WD=['一','二','三','四','五','六','日'];
-const S={cs:['計算機概論','計概'],ds:['資料結構／演算法','資結'],mis:['MIS 資訊管理','MIS'],en:['英文／托福','英文'],st:['統計學','統計']};
-const L=s=>s.split('|');
+const KEY='gs117-v3',DAY=864e5,START=new Date(2026,11,14),WD=['一','二','三','四','五','六','日'];
+const S={cs:'計算機概論',ds:'資料結構／演算法',mis:'MIS 資訊管理',en:'英文／托福',st:'統計學'};
+const SHORT={cs:'計概',ds:'資結',mis:'MIS',en:'英文',st:'統計'};
 const P=[
-{n:'基礎打底',w:27,d:'計概四大塊、資料結構基礎、統計，托福投入最多',r:{cs:30,ds:20,st:15,en:35},cycle:['en'],u:{
-cs:L('數字系統與資料表示|數位邏輯|計算機組織|OS：行程與排程|OS：同步與死結|OS：記憶體管理|OS：檔案系統|網路：OSI 與 TCP/IP|網路：IP 與路由|網路：傳輸層與應用層|資料庫：ER 模型|資料庫：SQL|資料庫：正規化|資料庫：交易與索引'),
-ds:L('C/C++ 程式複習|時間複雜度|陣列與鏈結串列|堆疊與佇列|遞迴|樹與二元樹|搜尋樹與平衡樹|Heap|排序|搜尋與雜湊'),
-st:L('敘述統計|機率|隨機變數與分配|抽樣分配|區間估計|假設檢定|變異數分析|卡方檢定|簡單迴歸|複迴歸'),
-en:L('托福閱讀＋單字|托福聽力＋單字|托福口說＋單字|托福寫作＋單字')}},
+{n:'基礎打底',w:27,d:'計概四大塊、資料結構基礎、統計，托福投入最多',r:{cs:30,ds:20,st:15,en:35},u:{
+cs:'數字系統、數位邏輯、計算機組織、作業系統、網路、資料庫',ds:'C/C++、複雜度、線性結構、遞迴、樹、Heap、排序、雜湊',st:'敘述統計到複迴歸',en:'托福聽說讀寫＋單字'}},
 {n:'暑期強化',w:12,d:'演算法與手寫程式、MIS 第一輪、考托福',r:{cs:25,ds:35,st:10,mis:20,en:10},u:{
-cs:L('資訊安全：威脅與防護|加密與認證|軟體工程|人工智慧與機器學習|雲端與新興科技|作業系統與網路回顧'),
-ds:L('圖與走訪|最短路徑與生成樹|貪婪與分治|動態規劃|手寫程式題：線性結構|手寫程式題：樹與圖'),
-st:L('估計與檢定題目|迴歸與 ANOVA 題目'),
-mis:L('資訊系統與組織|IT 與競爭策略|IT 基礎建設|ERP、SCM、CRM|電子商務|知識管理與決策支援'),
-en:L('托福全真模考|托福弱項加強|參加托福考試（已考完則檢討）')}},
+cs:'資安、軟工、AI、雲端與新興科技',ds:'圖、最短路徑、貪婪、分治、動態規劃、手寫程式題',st:'估計、檢定、迴歸題目',mis:'資訊系統與組織、競爭策略、ERP/SCM/CRM、電子商務',en:'托福模考與正式考試'}},
 {n:'題庫衝刺',w:11,d:'全科第二輪、大量刷題，MIS 加重並練申論',r:{cs:25,ds:25,st:10,mis:30,en:10},u:{
-cs:L('二輪：計算機組織|二輪：作業系統|二輪：網路|二輪：資料庫|二輪：資安與 AI'),
-ds:L('二輪：線性結構|二輪：樹與 Heap|二輪：排序與雜湊|二輪：圖|二輪：動態規劃'),
-st:L('二輪：機率與分配|二輪：估計與檢定|二輪：迴歸'),
-mis:L('系統分析與設計|UML、DFD、ERD 作圖|專案管理|資料分析與商業智慧|資訊倫理與隱私|數位轉型個案與申論'),
-en:L('考研英文閱讀與翻譯')}},
+cs:'全範圍二輪',ds:'全範圍二輪',st:'全範圍二輪',mis:'系統分析、UML/DFD/ERD、專案管理、商業智慧、申論',en:'考研英文閱讀與翻譯'}},
 {n:'考古題模考',w:5,d:'逐校寫近五年考古題、整理錯題',r:{cs:30,ds:25,st:10,mis:25,en:10},u:{
-cs:L('考古：中央計概|考古：政大計概|考古：台大資訊科技概論|考古：清大資應計概|考古：陽明交大'),
-ds:L('考古：中央資結|考古：政大資結|考古：台大程式題|錯題重做'),
-st:L('考古：台大統計題'),mis:L('考古：中央 MIS|考古：政大 MIS|考古：台大資管導論'),en:L('各校英文考古題')}},
+cs:'中央、政大、台大、清大、陽明交大考古題',ds:'中央、政大資結，台大程式題，錯題重做',st:'台大統計題',mis:'中央、政大 MIS，台大資管導論',en:'各校英文考古題'}},
 {n:'考前總複習',w:4,d:'限時模考、背重點、調整作息',r:{cs:30,ds:25,st:10,mis:25,en:10},u:{
-cs:L('限時模考＋筆記總複習'),ds:L('限時寫題＋常考程式默寫'),st:L('公式與錯題總複習'),mis:L('架構圖與申論題演練'),en:L('限時閱讀')}}];
-const WEEKS=[];P.forEach((p,pi)=>{for(let i=0;i<p.w;i++){const t={};for(const k in p.r){const u=p.u[k];t[k]=u[(p.cycle||[]).includes(k)?i%u.length:Math.floor(i*u.length/p.w)]}WEEKS.push({pi,t})}});
-const NET='https://youtube.com/playlist?list=PLS0SUwlYe8cxktXNovos9xleroaWyb-z5',DBL='https://youtube.com/playlist?list=PLpbuzGqDFzkjVESK1m9zElyCER2xCiHU-',STAT='https://youtu.be/d2BOA0rT55Y';
-const a=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
-const HOW={cs:`大碩數位課程｜${a(NET,'網路')}｜${a(DBL,'資料庫')}`,ds:'大碩數位課程；演算法：雲端課程',mis:'資管導論現場課',en:'托福雲端課程（聽說讀寫）',st:a(STAT,'統計課程影片')};
+cs:'限時模考＋筆記總複習',ds:'限時寫題＋常考程式默寫',st:'公式與錯題',mis:'架構圖與申論題',en:'限時閱讀'}}];
+const WEEKS=[];P.forEach((p,pi)=>{for(let i=0;i<p.w;i++)WEEKS.push(pi)});
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
 const md=d=>`${d.getMonth()+1}/${d.getDate()}`;
 const today=()=>add(new Date(),0);
 const monday=d=>add(d,-((d.getDay()+6)%7));
-const hh=h=>String(h).padStart(2,'0')+':00';
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const hr=h=>(Math.round(h*10)/10)+'h';
+const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
+const ISO=/^\d{4}-\d{2}-\d{2}$/;
 
 /* ---------- 資料 ---------- */
-const blank=()=>({v:2,exam:'2028-02-01',target:15,prefer:'eve',maxDay:4,template:[],weeks:{},topicDone:{}});
+const blank=()=>({v:3,exam:'2028-02-01',target:15,plans:[],logs:[]});
 function clean(o){
-  if(!o||o.v!==2||typeof o.weeks!=='object'||!o.weeks)throw new Error('格式不符');
-  const s=blank(),cell=c=>typeof c==='string'&&/^[0-6]-(8|9|1\d|2[0-2])$/.test(c),num=(v,lo,hi,d)=>Number.isFinite(+v)&&+v>=lo&&+v<=hi?+v:d;
-  if(/^\d{4}-\d{2}-\d{2}$/.test(o.exam))s.exam=o.exam;
-  s.target=num(o.target,1,80,15);s.maxDay=num(o.maxDay,1,15,4);if(['eve','noon','morn'].includes(o.prefer))s.prefer=o.prefer;
-  s.template=(o.template||[]).filter(cell);
-  for(const [k,v] of Object.entries(o.topicDone||{}))if(/^\d+-(cs|ds|mis|en|st)$/.test(k))s.topicDone[k]=!!v;
-  for(const [k,w] of Object.entries(o.weeks)){if(!/^\d{4}-\d{2}-\d{2}$/.test(k))continue;
-    s.weeks[k]={blocked:(w.blocked||[]).filter(cell),
-      blocks:(w.blocks||[]).filter(b=>S[b.k]&&cell(b.d+'-'+b.h)&&(b.len===1||b.len===2)&&b.h+b.len<=23).map(b=>({id:String(b.id).replace(/\W/g,''),tid:String(b.tid).replace(/[^\w-]/g,''),k:b.k,title:String(b.title).slice(0,80),d:+b.d,h:+b.h,len:b.len,done:!!b.done})),
-      custom:(w.custom||[]).filter(t=>S[t.k]).map(t=>({id:String(t.id).replace(/[^\w-]/g,''),k:t.k,title:String(t.title).slice(0,80),need:num(t.need,1,40,1)})),
-      need:Object.fromEntries(Object.entries(w.need||{}).filter(([k,v])=>/^[\w-]+$/.test(k)&&Number.isFinite(v)&&v>=0&&v<=40))}}
+  if(o&&o.v===2)return fromV2(o);
+  if(!o||o.v!==3||!Array.isArray(o.plans)||!Array.isArray(o.logs))throw new Error('格式不符');
+  const s=blank(),h=v=>Number.isFinite(+v)&&+v>0&&+v<=15?Math.round(+v*2)/2:0;
+  if(ISO.test(o.exam))s.exam=o.exam;
+  if(Number.isFinite(+o.target)&&+o.target>=1&&+o.target<=80)s.target=+o.target;
+  s.plans=o.plans.filter(p=>p&&ISO.test(p.date)&&S[p.k]&&h(p.h)).map(p=>({id:String(p.id).replace(/\W/g,'')||uid(),date:p.date,k:p.k,h:h(p.h)}));
+  s.logs=o.logs.filter(l=>l&&ISO.test(l.date)&&S[l.k]&&h(l.h)).map(l=>({id:String(l.id).replace(/\W/g,'')||uid(),date:l.date,k:l.k,h:h(l.h),note:String(l.note||'').slice(0,200)}));
+  return s;
+}
+function fromV2(o){
+  const s=blank();if(ISO.test(o.exam))s.exam=o.exam;if(Number.isFinite(+o.target))s.target=Math.max(1,Math.min(80,+o.target));
+  for(const [wk,w] of Object.entries(o.weeks||{})){if(!ISO.test(wk))continue;
+    for(const b of (w.blocks||[])){if(!S[b.k]||!(b.len>0)||!(b.d>=0&&b.d<=6))continue;
+      const date=iso(add(pd(wk),+b.d));
+      if(b.done)s.logs.push({id:uid(),date,k:b.k,h:+b.len,note:String(b.title||'').slice(0,200)});
+      else{const p=s.plans.find(p=>p.date===date&&p.k===b.k);if(p)p.h=Math.min(15,p.h+ +b.len);else s.plans.push({id:uid(),date,k:b.k,h:+b.len})}}}
   return s;
 }
 let state=blank(),storageOK=true;
 try{const raw=localStorage.getItem(KEY);
   if(raw)state=clean(JSON.parse(raw));
-  else{const old=JSON.parse(localStorage.getItem('implan-v1'));if(old&&old.done){state.topicDone={...old.done};if(old.exam)state.exam=old.exam}}
+  else{const v2=localStorage.getItem('gs117-v2');
+    if(v2){state=fromV2(JSON.parse(v2));save()}
+    else{const old=JSON.parse(localStorage.getItem('implan-v1'));if(old&&ISO.test(old.exam))state.exam=old.exam}}
 }catch(e){storageOK=false}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));storageOK=true}catch(e){storageOK=false;toast('瀏覽器無法儲存，請先匯出備份')}}
 
-let wk=monday(today()),step=2,sel=null,moving=null,brush=2,paintTouch=false,tab=0;
-if(today().getDay()===0||today().getDay()===6)wk=add(wk,7);
-const key=()=>iso(wk);
-const peek=()=>state.weeks[key()]||{blocked:state.template,blocks:[],custom:[],need:{}};
-const week=()=>state.weeks[key()]||(state.weeks[key()]={blocked:[...state.template],blocks:[],custom:[],need:{}});
-const planIndex=()=>Math.max(0,Math.min(WEEKS.length-1,Math.round((wk-START)/(7*DAY))));
-
-function autoNeed(r){const rows=Object.keys(r).map(k=>({k,x:state.target*r[k]/100}));rows.forEach(o=>o.n=Math.floor(o.x));
-  let left=Math.round(state.target)-rows.reduce((s,o)=>s+o.n,0);[...rows].sort((p,q)=>(q.x-q.n)-(p.x-p.n)).forEach(o=>{if(left>0){o.n++;left--}});
+let wk=monday(today());
+const planIndex=()=>Math.max(0,Math.min(WEEKS.length-1,Math.floor((wk-START)/(7*DAY))));
+const weekDates=()=>Array.from({length:7},(_,i)=>iso(add(wk,i)));
+function suggest(r){const rows=Object.keys(r).map(k=>({k,x:state.target*r[k]/100}));rows.forEach(o=>o.n=Math.floor(o.x));
+  let left=Math.round(state.target)-sum(rows,o=>o.n);[...rows].sort((p,q)=>(q.x-q.n)-(p.x-p.n)).forEach(o=>{if(left>0){o.n++;left--}});
   return Object.fromEntries(rows.map(o=>[o.k,o.n]))}
-function tasks(){const i=planIndex(),w=peek(),n=autoNeed(P[WEEKS[i].pi].r);
-  return [...Object.entries(WEEKS[i].t).map(([k,title])=>({id:'a-'+k,k,title,need:n[k],auto:true,topic:i+'-'+k})),...w.custom]
-    .map(t=>({...t,need:w.need[t.id]??t.need,used:w.blocks.filter(b=>b.tid===t.id).reduce((s,b)=>s+b.len,0)}))}
-
-const blocked=(w,d,h)=>w.blocked.includes(d+'-'+h);
-const taken=(w,d,h,skip)=>w.blocks.some(b=>b.id!==skip&&b.d===d&&h>=b.h&&h<b.h+b.len);
-const fits=(w,d,h,len,skip)=>h+len<=23&&Array.from({length:len},(_,i)=>h+i).every(x=>!blocked(w,d,x)&&!taken(w,d,x,skip));
-
-/* ---------- 排程 ---------- */
-let undoSnap=null;
-function snapshot(){undoSnap={k:key(),w:state.weeks[key()]?JSON.stringify(state.weeks[key()]):null}}
-function undo(){if(!undoSnap)return;if(undoSnap.w)state.weeks[undoSnap.k]=JSON.parse(undoSnap.w);else delete state.weeks[undoSnap.k];undoSnap=null;save();render();$('toast').style.display='none'}
-function autoFill(){
-  snapshot();const w=week();w.blocks=w.blocks.filter(b=>b.done);
-  const order={eve:[19,20,21,18,22,14,15,16,13,17,9,10,11,8,12],noon:[14,15,16,13,17,19,20,21,9,10,11,18,8,22,12],morn:[9,10,11,8,14,15,16,13,19,20,21,17,18,22,12]}[state.prefer];
-  const queues=tasks().map(t=>({t,left:Math.max(0,t.need-t.used)})).filter(q=>q.left);
-  const first=Math.max(0,Math.round((today()-wk)/DAY));
-  let missed=0;
-  while(queues.some(q=>q.left)){
-    for(const q of queues){if(!q.left)continue;
-      let placed=false;
-      for(const len of (q.left>=2?[2,1]:[1])){
-        const days=[0,1,2,3,4,5,6].filter(d=>d>=first).map(d=>({d,load:w.blocks.filter(b=>b.d===d).reduce((s,b)=>s+b.len,0),same:w.blocks.some(b=>b.d===d&&b.k===q.t.k)}))
-          .filter(x=>x.load+len<=state.maxDay).sort((x,y)=>x.same-y.same||x.load-y.load||x.d-y.d);
-        for(const {d} of days){const h=order.find(h=>fits(w,d,h,len));
-          if(h!==undefined){w.blocks.push({id:uid(),tid:q.t.id,k:q.t.k,title:q.t.title,d,h,len,done:false});q.left-=len;placed=true;break}}
-        if(placed)break;
-      }
-      if(!placed){missed+=q.left;q.left=0}
-    }
-  }
-  save();render();
-  toast(missed?`還有 ${missed} 小時排不下，可放寬每日上限或減少不可用時間`:'已排入可用空檔',true);
-}
-function place(tid,d,h){
-  const t=tasks().find(t=>t.id===tid);if(!t)return;const w=week();
-  const len=fits(w,d,h,brush)?brush:fits(w,d,h,1)?1:0;
-  if(!len)return toast('這個時段不能排（不可用或已有安排）');
-  w.blocks.push({id:uid(),tid,k:t.k,title:t.title,d,h,len,done:false});save();render();
-}
-function move(id,d,h){const w=week(),b=w.blocks.find(b=>b.id===id);moving=null;if(!b)return;
-  if(!fits(w,d,h,b.len,id)){render();return toast('這個時段放不下')}b.d=d;b.h=h;save();render()}
-function setBlocked(cells,on){const w=week();cells.forEach(c=>{const i=w.blocked.indexOf(c);
-  if(on&&i<0){w.blocked.push(c);const[d,h]=c.split('-').map(Number);w.blocks=w.blocks.filter(b=>b.done||!(b.d===d&&h>=b.h&&h<b.h+b.len))}
-  if(!on&&i>=0)w.blocked.splice(i,1)})}
-function toggleGroup(cells){const w=week();setBlocked(cells,!cells.every(c=>w.blocked.includes(c)));save();render()}
 
 /* ---------- 畫面 ---------- */
+let undoSnap=null;
 function toast(msg,canUndo){const t=$('toast');t.textContent=msg;
-  if(canUndo&&undoSnap){const b=document.createElement('button');b.textContent='復原';b.onclick=undo;t.appendChild(b)}
-  t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',5000)}
+  if(canUndo&&undoSnap){const b=document.createElement('button');b.textContent='復原';b.onclick=()=>{state=JSON.parse(undoSnap);undoSnap=null;save();render();t.style.display='none'};t.appendChild(b)}
+  t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',4000)}
 
-function renderStats(){
-  const left=Math.ceil((new Date(state.exam+'T00:00')-today())/DAY);$('days').textContent=Math.max(0,left);$('exam').value=state.exam;
+function renderTop(){
+  $('days').textContent=Math.max(0,Math.ceil((pd(state.exam)-today())/DAY));$('exam').value=state.exam;
   const plan={},done={};for(const k in S){plan[k]=0;done[k]=0}
   P.forEach(p=>{for(const k in p.r)plan[k]+=p.w*state.target*p.r[k]/100});
-  Object.values(state.weeks).forEach(w=>w.blocks.forEach(b=>{if(b.done)done[b.k]+=b.len}));
-  const sum=o=>Object.values(o).reduce((x,y)=>x+y,0),pct=(x,y)=>y?Math.min(100,x/y*100):0;
-  $('overall').textContent=pct(sum(done),sum(plan)).toFixed(1)+'%';$('overallBar').style.width=pct(sum(done),sum(plan))+'%';
-  $('overallSub').textContent=`已完成 ${sum(done)}／規劃約 ${Math.round(sum(plan))} 小時`;
-  $('subs').innerHTML=Object.keys(S).map(k=>`<div class="${k}"><div><span class="dot"></span>${S[k][0]}</div><div class="bar" style="margin:6px 0 3px"><i style="width:${pct(done[k],plan[k])}%"></i></div><div class="mute">${done[k]}／${Math.round(plan[k])} 小時 · ${pct(done[k],plan[k]).toFixed(1)}%</div></div>`).join('');
-  const w=peek(),sch=w.blocks.reduce((s,b)=>s+b.len,0),dn=w.blocks.filter(b=>b.done).reduce((s,b)=>s+b.len,0);
-  $('weekLabel').textContent=`${md(wk)} 這週 · 已排定／目標`;$('sched').textContent=sch;
+  state.logs.forEach(l=>done[l.k]+=l.h);
+  const pct=(x,y)=>y?Math.min(100,x/y*100):0,D=sum(Object.values(done),x=>x),T=sum(Object.values(plan),x=>x);
+  $('totalTxt').textContent=`已讀 ${hr(D)}，規劃約 ${Math.round(T)}h`;$('totalPct').textContent=pct(D,T).toFixed(1)+'%';$('totalBar').style.width=pct(D,T)+'%';
+  $('subs').innerHTML=Object.keys(S).map(k=>`<div class="subj ${k}"><span><span class="dot"></span>${S[k]}</span><div class="bar"><i style="width:${pct(done[k],plan[k])}%"></i></div><span class="num">${hr(done[k])} / ${Math.round(plan[k])}h</span></div>`).join('');
   if(document.activeElement!==$('target'))$('target').value=state.target;
-  $('schedBar').style.width=pct(sch,state.target)+'%';$('doneRate').textContent=`本週完成率 ${Math.round(pct(dn,sch))}%（${dn}／${sch} 小時）`;
 }
-function renderGrid(){
-  const g=$('grid'),w=peek();g.innerHTML='';g.className='grid'+(step===1?' blocking':'')+(step===1&&paintTouch?' paint':'');
-  const el=(cls,col,row,tag='button')=>{const e=document.createElement(tag);e.className=cls;e.style.gridColumn=col;e.style.gridRow=row;g.appendChild(e);return e};
-  for(let d=0;d<7;d++){const date=add(wk,d),e=el('hd'+(iso(date)===iso(today())?' today':''),d+2,1);e.innerHTML=`週${WD[d]}<br>${md(date)}`;
-    if(step===1){e.title='整天切換';e.onclick=()=>toggleGroup(HOURS.map(h=>d+'-'+h))}}
-  HOURS.forEach((h,i)=>{const t=el('tm',1,i+2);t.textContent=(h===8?'早\n':h===13?'中\n':h===18?'晚\n':'')+h;
-    if(step===1)t.onclick=()=>toggleGroup([0,1,2,3,4,5,6].map(d=>d+'-'+h));
-    for(let d=0;d<7;d++){const c=el('cell'+(blocked(w,d,h)?' off':''),d+2,i+2);c.dataset.c=d+'-'+h;
-      c.setAttribute('aria-label',`週${WD[d]} ${hh(h)}${blocked(w,d,h)?' 不可用':''}`);c.setAttribute('aria-pressed',blocked(w,d,h));}});
-  w.blocks.forEach(b=>{const e=el('blk '+b.k+(b.done?' done':''),b.d+2,`${b.h-6} / span ${b.len}`,'div');
-    e.innerHTML=`<b><input type="checkbox" aria-label="完成" ${b.done?'checked':''}>${S[b.k][1]}</b><span>${esc(b.title)}</span>`;
-    e.title=`${S[b.k][0]}｜${b.title}｜${hh(b.h)}–${hh(b.h+b.len)}`;e.draggable=step===2;
-    e.querySelector('input').onclick=ev=>{ev.stopPropagation();week().blocks.find(x=>x.id===b.id).done=ev.target.checked;save();render()};
-    e.onclick=()=>openBlock(b.id);
-    e.ondragstart=ev=>ev.dataTransfer.setData('text','b:'+b.id)});
-  const free=7*15-w.blocked.length;
-  $('free').textContent=`本週可讀書時間 ${free} 小時（不可用 ${w.blocked.length} 小時）`;
-  $('hint').textContent=step===1?'點擊或拖曳塗選不能讀書的時間；點星期整天切換，點左側時間整列切換。觸控裝置要拖曳請開啟「滑動塗選」。'
-    :moving?'請點一個空格作為新位置。':sel?'點空格放入選取的任務。':'點右側任務後再點空格可手動指派；電腦可直接拖曳。點讀書區塊可修改或刪除。';
-}
-function renderTools(){
-  const t=$('tools');t.innerHTML='';
-  const btn=(label,fn,cls)=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;if(cls)b.className=cls;t.appendChild(b);return b};
-  if(step===1){
-    btn(paintTouch?'✓ 滑動塗選':'滑動塗選',()=>{paintTouch=!paintTouch;render()});
-    btn('存為固定範本',()=>{state.template=[...peek().blocked];week();save();toast('已儲存範本，之後的新週次會自動套用')});
-    btn('套用範本',()=>{if(!state.template.length)return toast('還沒有儲存範本');snapshot();week().blocked=[];setBlocked([...state.template],true);save();render();toast('已套用範本',true)});
-    btn('清除本週',()=>{snapshot();week().blocked=[];save();render();toast('已清除不可用時間',true)});
-    btn('下一步 →',()=>{step=2;render()},'pri');
-  }else{
-    btn('自動填入空檔',autoFill,'pri');
-    btn('清空未完成',()=>{snapshot();const w=week();w.blocks=w.blocks.filter(b=>b.done);save();render();toast('已清空',true)});
-  }
-}
-function renderSide(){
-  const s=$('side'),i=planIndex(),p=P[WEEKS[i].pi];
-  if(step===1){s.innerHTML=`<h2>每週排程兩步驟</h2><p><b>① 塗掉不能讀的時間</b><br><span class="mute">必修課、社團、打工、聚餐、休息日。固定行程存成範本，下週不用重勾。</span></p><p><b>② 自動或手動排任務</b><br><span class="mute">系統只會排進沒被塗掉的時段。</span></p>`;return}
-  s.innerHTML=`<h2>本週任務庫</h2><div class="mute">${i+1}／${WEEKS.length} 週 · ${p.n}</div>
-  <div class="row" style="margin:10px 0"><label class="mute">優先時段 <select id="prefer"><option value="eve">晚上</option><option value="noon">下午</option><option value="morn">早上</option></select></label>
-  <label class="mute">每日上限 <input type="number" id="maxDay" min="1" max="15" style="width:58px"></label>
-  <label class="mute">手動區塊 <select id="brush"><option value="1">1 小時</option><option value="2">2 小時</option></select></label></div><div id="list"></div>
-  <form class="add"><select name="k" aria-label="科目">${Object.keys(S).map(k=>`<option value="${k}">${S[k][0]}</option>`).join('')}</select><input name="need" type="number" min="1" max="40" value="2" aria-label="時數"><input name="title" placeholder="自訂章節，例如：SQL JOIN 練習" required maxlength="80"><button>＋ 新增任務</button></form>`;
-  $('prefer').value=state.prefer;$('prefer').onchange=e=>{state.prefer=e.target.value;save()};
-  $('maxDay').value=state.maxDay;$('maxDay').onchange=e=>{state.maxDay=Math.max(1,Math.min(15,+e.target.value||4));save();render()};
-  $('brush').value=brush;$('brush').onchange=e=>brush=+e.target.value;
-  tasks().forEach(t=>{const e=document.createElement('div');e.className=`task ${t.k}${sel===t.id?' sel':''}`;e.draggable=true;e.tabIndex=0;
-    e.innerHTML=`<div class="row" style="justify-content:space-between"><span class="tag">${S[t.k][0]}</span><span class="mute">已排 ${t.used}／${t.need} 小時</span></div><div>${esc(t.title)}</div>${t.auto?`<div class="mute">${HOW[t.k]}</div>`:''}
-    <div class="row" style="justify-content:space-between;margin-top:5px"><span class="row"><button data-a="-" aria-label="減少時數">−</button><button data-a="+" aria-label="增加時數">＋</button></span>${t.auto?`<label class="mute"><input type="checkbox" ${state.topicDone[t.topic]?'checked':''}> 章節讀完</label>`:'<button data-a="x">刪除</button>'}</div>`;
-    const pick=()=>{sel=sel===t.id?null:t.id;moving=null;render()};
-    e.onclick=ev=>{const act=ev.target.dataset.a;
-      if(act==='x'){const w=week();w.custom=w.custom.filter(c=>c.id!==t.id);w.blocks=w.blocks.filter(b=>b.tid!==t.id||b.done);if(sel===t.id)sel=null;save();return render()}
-      if(act){week().need[t.id]=Math.max(0,Math.min(40,t.need+(act==='+'?1:-1)));save();return render()}
-      if(ev.target.closest('a,label'))return;pick()};
-    e.onkeydown=ev=>{if(ev.key==='Enter'&&ev.target===e)pick()};
-    const c=e.querySelector('input');if(c)c.onchange=()=>{state.topicDone[t.topic]=c.checked;save()};
-    e.ondragstart=ev=>ev.dataTransfer.setData('text','t:'+t.id);$('list').appendChild(e)});
-  s.querySelector('form').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target),title=f.get('title').trim();if(!title)return;
-    week().custom.push({id:'c-'+uid(),k:f.get('k'),title,need:Math.max(1,Math.min(40,+f.get('need')||1))});save();render()};
-}
-function openBlock(id){
-  const b=peek().blocks.find(b=>b.id===id);if(!b)return;const d=$('dlg');
-  d.innerHTML=`<div class="${b.k}"><span class="tag">${S[b.k][0]}</span><h2 style="margin:4px 0">${esc(b.title)}</h2><div class="mute">週${WD[b.d]} ${hh(b.h)}–${hh(b.h+b.len)}</div></div>
-  <div class="row" style="margin-top:14px"><button data-a="done" class="pri">${b.done?'取消完成':'✓ 完成'}</button><button data-a="len">改成 ${b.len===1?2:1} 小時</button><button data-a="move">移動</button><button data-a="del">刪除</button><button data-a="close">關閉</button></div>`;
-  d.onclick=e=>{const act=e.target.dataset.a;if(!act)return;const w=week(),x=w.blocks.find(v=>v.id===id);d.close();
-    if(act==='done')x.done=!x.done;
-    if(act==='len'){const n=x.len===1?2:1;if(n===2&&!fits(w,x.d,x.h,2,id))return toast('下一個小時不是空的');x.len=n}
-    if(act==='move'){step=2;moving=id;sel=null}
-    if(act==='del')w.blocks=w.blocks.filter(v=>v.id!==id);
-    if(act!=='close'){save();render()}};
-  d.showModal();
+function renderWeek(){
+  const dates=weekDates(),i=planIndex(),p=P[WEEKS[i]],sg=suggest(p.r),tdy=iso(today());
+  $('range').textContent=`${md(wk)} – ${md(add(wk,6))}`;
+  $('phaseLbl').textContent=wk<START?`${md(START)} 開始第 1 週 · ${p.n}`:`第 ${i+1} / ${WEEKS.length} 週 · ${p.n}`;
+  const inW=x=>dates.includes(x.date);
+  $('sum').innerHTML=Object.keys(S).map(k=>{const pl=sum(state.plans.filter(x=>inW(x)&&x.k===k),x=>x.h),lg=sum(state.logs.filter(x=>inW(x)&&x.k===k),x=>x.h);
+    if(!sg[k]&&!pl&&!lg)return '';return `<tr class="${k}"><td><span class="dot"></span>${S[k]}</td><td>${sg[k]?sg[k]+'h':'—'}</td><td>${pl?hr(pl):'—'}</td><td>${lg?hr(lg):'—'}</td></tr>`}).join('')
+    +`<tr><td class="mute">合計</td><td>${state.target}h</td><td>${hr(sum(state.plans.filter(inW),x=>x.h))}</td><td><b>${hr(sum(state.logs.filter(inW),x=>x.h))}</b></td></tr>`;
+  const ds=document.querySelector('#f [name=date]'),keep=dates.includes(ds.value)?ds.value:dates.includes(tdy)?tdy:dates[0];
+  ds.innerHTML=dates.map((d,j)=>`<option value="${d}">週${WD[j]} ${md(pd(d))}${d===tdy?'（今天）':''}</option>`).join('');ds.value=keep;
+  $('week').innerHTML=dates.map((d,j)=>{
+    const pl=state.plans.filter(x=>x.date===d),lg=state.logs.filter(x=>x.date===d),got=k=>sum(lg.filter(x=>x.k===k),x=>x.h);
+    return `<div class="day${d===tdy?' today':''}"><div class="dh"><b>週${WD[j]} ${md(pd(d))}</b><span class="mute">${lg.length?'已讀 '+hr(sum(lg,x=>x.h)):''}</span></div>
+    ${pl.length?`<div class="chips">${pl.map(x=>`<span class="chip ${x.k}${got(x.k)>=x.h?' ok':''}"><button class="use" data-use="${x.id}" title="帶入表單"><span class="dot"></span>${SHORT[x.k]} ${hr(x.h)}</button><button data-dp="${x.id}" aria-label="刪除計畫">×</button></span>`).join('')}</div>`:''}
+    ${lg.map(x=>`<div class="log ${x.k}"><span class="dot"></span><span>${S[x.k]} ${hr(x.h)}</span><span class="note">${esc(x.note)}</span><button data-dl="${x.id}" aria-label="刪除紀錄">刪除</button></div>`).join('')}
+    ${!pl.length&&!lg.length?'<span class="mute">—</span>':''}</div>`}).join('');
 }
 function renderPhases(){
-  const g=$('phases'),open=[...g.querySelectorAll('details')].map(d=>d.open);let s=0;
-  const now=Math.max(0,Math.min(WEEKS.length-1,Math.floor((today()-START)/(7*DAY))));
-  g.innerHTML=P.map((p,i)=>{const from=s;s+=p.w;const cur=WEEKS[now].pi===i;
-    return `<details class="${cur?'now':''}" ${open.length?(open[i]?'open':''):''}><summary>${i+1}. ${p.n} <span class="mute">${md(add(START,from*7))}${from*7<18?' (2026)':''} – ${add(START,s*7-1).getFullYear()}/${md(add(START,s*7-1))}${cur?' · 目前階段':''}</span></summary><div>
-    <div>${p.d}</div><ul>${Object.keys(p.u).map(k=>`<li class="${k}"><span class="tag">${S[k][1]} ${p.r[k]}%</span> <span class="mute">${p.u[k].join('、')}</span></li>`).join('')}</ul><button data-w="${from}">查看第一週排程</button></div></details>`}).join('');
-  g.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{wk=add(START,7*+b.dataset.w);sel=moving=null;render();$('range').scrollIntoView({behavior:'smooth'})});
+  const now=Math.max(0,Math.min(WEEKS.length-1,Math.floor((today()-START)/(7*DAY))));let s=0;
+  $('phases').innerHTML=P.map((p,i)=>{const from=s;s+=p.w;const cur=WEEKS[now]===i,a=add(START,from*7),b=add(START,s*7-1);
+    return `<details class="${cur?'now':''}"${cur?' open':''}><summary><span><b>${i+1}. ${p.n}</b> <span class="mute">${a.getFullYear()}/${md(a)} – ${b.getFullYear()}/${md(b)}</span></span></summary><div>
+    <p>${p.d}</p><ul>${Object.keys(p.u).map(k=>`<li class="${k}" style="list-style:none;margin-left:-18px"><span class="dot"></span>${SHORT[k]} ${p.r[k]}%　<span class="mute">${p.u[k]}</span></li>`).join('')}</ul></div></details>`}).join('');
 }
+const NET='https://youtube.com/playlist?list=PLS0SUwlYe8cxktXNovos9xleroaWyb-z5',DBL='https://youtube.com/playlist?list=PLpbuzGqDFzkjVESK1m9zElyCER2xCiHU-',STAT='https://youtu.be/d2BOA0rT55Y';
+const a=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
 const INFO={
 '各校考科':`<p><b>中央資管</b>　甲組：計概、資料結構｜乙組：計概、MIS。聯招，一次筆試可填兩組志願，無複試。</p><p><b>政大資管</b>　資管組：英文 B、計概、MIS｜科技組：英文 B、計概、資料結構。面試 50%。</p><p><b>台大資管</b>　英文、資訊科技概論、資管導論（含統計）。口試 40%。</p><p><b>清大資應所</b>　計概 66.7%、英文 33.3%，無複試。</p><p><b>陽明交大資管所</b>　資訊科技與管理、英文；複試為書面審查。</p><p class="mute">116 學年度資料，部分整理自補習班彙整。117 學年度請以各校官方簡章為準。</p>`,
 '重要節點':`<ul><li>2027/6：決定中央、政大要考哪一組</li><li>2027/8：考一次托福</li><li>2027/9–11：逐校核對簡章（考科、英文規定、撞期）</li><li>2027/11–12：報名、準備書審資料</li><li>2028/1–2：考前模考、筆試</li></ul><p class="mute">皆為預估時程。</p>`,
 '撞期提醒':`<p>116 學年度筆試：中央 2027/1/29、政大 2027/2/1–2。</p><p>政大兩組能否同時報考，簡章未寫明；要確認兩組考試節次是否衝突。</p><p class="mute">117 學年度日期尚未公布。</p>`,
-'課程資源':`<ul>${Object.keys(S).map(k=>`<li class="${k}"><span class="tag">${S[k][1]}</span> ${HOW[k]}</li>`).join('')}</ul>`};
-function renderInfo(){const names=Object.keys(INFO);$('tabs').innerHTML=names.map((n,i)=>`<button class="${i===tab?'on':''}" data-i="${i}">${n}</button>`).join('');$('info').innerHTML=INFO[names[tab]];
-  $('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=+b.dataset.i;renderInfo()})}
-function render(){
-  $('range').textContent=`${wk.getFullYear()}/${md(wk)} – ${md(add(wk,6))}`;
-  $('s1').className=step===1?'on':'';$('s2').className=step===2?'on':'';
-  renderStats();renderTools();renderGrid();renderSide();
-}
+'課程資源':`<ul><li>計概：大碩數位課程｜${a(NET,'網路')}｜${a(DBL,'資料庫')}</li><li>資結：大碩數位課程；演算法：雲端課程</li><li>MIS：資管導論現場課</li><li>英文：托福雲端課程（聽說讀寫）</li><li>統計：${a(STAT,'統計課程影片')}</li></ul>`};
+function renderInfo(){$('info').innerHTML=Object.entries(INFO).map(([n,h])=>`<details><summary><b style="font-weight:500">${n}</b></summary><div>${h}</div></details>`).join('')}
+function render(){renderTop();renderWeek()}
 
 /* ---------- 事件 ---------- */
-const go=d=>{wk=d;sel=moving=null;render()};
-$('prevW').onclick=()=>go(add(wk,-7));$('nextW').onclick=()=>go(add(wk,7));
-$('thisW').onclick=()=>go(monday(today()));$('upW').onclick=()=>go(add(monday(today()),7));
-$('s1').onclick=()=>{step=1;sel=moving=null;render()};$('s2').onclick=()=>{step=2;render()};
-$('exam').onchange=e=>{if(e.target.value){state.exam=e.target.value;save();renderStats()}};
+const F=$('f');F.querySelector('[name=k]').innerHTML=Object.keys(S).map(k=>`<option value="${k}">${S[k]}</option>`).join('');
+function entry(){if(!F.reportValidity())return null;const f=new FormData(F),h=Math.round(+f.get('h')*2)/2;
+  if(!(h>0&&h<=15)){toast('時數請填 0.5 到 15');return null}return {date:f.get('date'),k:f.get('k'),h,note:String(f.get('note')).trim().slice(0,200)}}
+$('addPlan').onclick=()=>{const e=entry();if(!e)return;const p=state.plans.find(p=>p.date===e.date&&p.k===e.k);
+  if(p)p.h=Math.min(15,p.h+e.h);else state.plans.push({id:uid(),date:e.date,k:e.k,h:e.h});save();render();toast('已排進計畫')};
+$('addLog').onclick=()=>{const e=entry();if(!e)return;state.logs.push({id:uid(),...e});F.elements.note.value='';save();render();toast('已記錄 '+S[e.k]+' '+hr(e.h))};
+$('week').onclick=ev=>{const t=ev.target.closest('button');if(!t)return;
+  if(t.dataset.use){const p=state.plans.find(x=>x.id===t.dataset.use);if(!p)return;F.elements.date.value=p.date;F.elements.k.value=p.k;F.elements.h.value=p.h;F.elements.note.focus();F.scrollIntoView({behavior:'smooth',block:'center'});return}
+  undoSnap=JSON.stringify(state);
+  if(t.dataset.dp){state.plans=state.plans.filter(x=>x.id!==t.dataset.dp);save();render();toast('已刪除計畫',true)}
+  if(t.dataset.dl){state.logs=state.logs.filter(x=>x.id!==t.dataset.dl);save();render();toast('已刪除紀錄',true)}};
+const go=d=>{wk=d;renderWeek()};
+$('prevW').onclick=()=>go(add(wk,-7));$('nextW').onclick=()=>go(add(wk,7));$('thisW').onclick=()=>go(monday(today()));
+$('exam').onchange=e=>{if(e.target.value){state.exam=e.target.value;save();renderTop()}};
 $('target').onchange=e=>{state.target=Math.max(1,Math.min(80,Math.round(+e.target.value)||15));save();render()};
-
-const G=$('grid');let paint=null,swallow=false;
-const cellAt=(x,y)=>document.elementFromPoint(x,y)?.closest('.cell');
-function paintCell(c){const has=peek().blocked.includes(c.dataset.c);if(has===paint)return;setBlocked([c.dataset.c],paint);c.classList.toggle('off',paint);c.setAttribute('aria-pressed',paint)}
-G.addEventListener('pointerdown',e=>{const c=e.target.closest('.cell');if(step!==1||!c||e.button>0||(e.pointerType==='touch'&&!paintTouch))return;
-  e.preventDefault();swallow=true;paint=!peek().blocked.includes(c.dataset.c);paintCell(c)});
-document.addEventListener('pointermove',e=>{if(paint===null)return;const c=cellAt(e.clientX,e.clientY);if(c)paintCell(c)});
-const stop=()=>{if(paint===null)return;paint=null;save();render();setTimeout(()=>swallow=false,0)};
-document.addEventListener('pointerup',stop);document.addEventListener('pointercancel',stop);
-G.addEventListener('click',e=>{const c=e.target.closest('.cell');if(!c)return;const[d,h]=c.dataset.c.split('-').map(Number);
-  if(step===1){if(swallow){swallow=false;return}return toggleGroup([c.dataset.c])}
-  if(moving)return move(moving,d,h);if(sel)return place(sel,d,h);toast('先在任務庫點選一個任務')});
-G.addEventListener('dragover',e=>{if(step===2&&e.target.closest('.cell'))e.preventDefault()});
-G.addEventListener('drop',e=>{const c=e.target.closest('.cell');if(!c)return;e.preventDefault();const[d,h]=c.dataset.c.split('-').map(Number),v=e.dataTransfer.getData('text');
-  if(v.startsWith('t:'))place(v.slice(2),d,h);if(v.startsWith('b:'))move(v.slice(2),d,h)});
-
 $('export').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'})),l=document.createElement('a');
   l.href=url;l.download=`讀書計畫備份-${iso(today())}.json`;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)};
 $('importBtn').onclick=()=>$('importFile').click();
 $('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;
-  try{const next=clean(JSON.parse(await f.text())),before=state;state=next;undoSnap=null;save();render();
-    toast('已還原備份');const b=document.createElement('button');b.textContent='復原';b.onclick=()=>{state=before;save();render();$('toast').style.display='none'};$('toast').appendChild(b)}
+  try{const next=clean(JSON.parse(await f.text()));undoSnap=JSON.stringify(state);state=next;save();render();toast('已還原備份',true)}
   catch(err){toast('匯入失敗：這不是本網站匯出的備份檔')}
   e.target.value=''};
 
