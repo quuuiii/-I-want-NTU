@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>資管所考試讀書計畫</title>
+<meta name="claude:search" content="資管研究所考試的讀書計畫與進度追蹤網站。可勾選每週任務、查看考試倒數、五個階段的時程與各校考科，也能調整每週讀書時數。">
+<style>
+:root{--bg:#f4f6f5;--card:#fff;--ink:#17231f;--mute:#63716c;--line:#dde4e1;--acc:#0f766e;--soft:#e1f1ee;--warn:#a1590a}
+@media (prefers-color-scheme:dark){:root{--bg:#101614;--card:#19211f;--ink:#e6eeeb;--mute:#98a7a2;--line:#2b3633;--acc:#4fc3b5;--soft:#1d332f;--warn:#e5a552}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Noto Sans TC",sans-serif}
+main{max-width:720px;margin:auto;padding:20px 16px 48px}h1{font-size:1.45rem;margin:0}h2{font-size:1.1rem;margin:28px 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:12px}
+.mute{color:var(--mute);font-size:.85rem}button,input{font:inherit;color:inherit}
+button{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 14px;cursor:pointer}button:disabled{opacity:.35}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<style>.top{display:flex;gap:12px}.stat{flex:1;text-align:center;padding:12px 4px}.stat b{display:block;font-size:1.7rem;color:var(--acc);line-height:1.2}</style>
+<h1>資管所考試讀書計畫</h1>
+<div class="mute">考試入學 · 中央／政大／台大／清大資應／陽明交大</div>
+<div class="top">
+<div class="card stat"><b id="days">–</b><span class="mute">距考試天數（暫估）</span></div>
+<div class="card stat"><b id="pct">–</b><span class="mute">總進度</span></div>
+<div class="card stat"><b id="late">–</b><span class="mute">過去未完成</span></div>
+</div>
+<div class="mute" id="sync" style="margin-top:6px"></div>
+
+<style>.nav{display:flex;align-items:center;justify-content:space-between;gap:8px}.task{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line);cursor:pointer}.task input{width:22px;height:22px;accent-color:var(--acc);flex:none;margin-top:2px}.task.on .t{text-decoration:line-through;color:var(--mute)}.tag{font-size:.8rem;color:var(--acc);font-weight:600}</style>
+<h2>每週任務</h2>
+<div class="card">
+<div class="nav"><button id="prev" aria-label="上一週">‹</button><div style="text-align:center"><strong id="wtitle"></strong><div class="mute" id="wdate"></div></div><button id="next" aria-label="下一週">›</button></div>
+<div style="text-align:center;margin:8px 0"><button id="today">回到本週</button></div>
+<div id="tasks"></div>
+</div>
+
+<style>.set{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:6px 0;flex-wrap:wrap}.set input[type=range]{width:100%;accent-color:var(--acc)}.set input[type=date]{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:4px 8px}</style>
+<h2>設定</h2>
+<div class="card">
+<div class="set"><span>每週讀書時數（含托福）</span><strong id="hv"></strong><input type="range" id="hours" min="10" max="25" step="1" aria-label="每週時數"></div>
+<div class="set"><label for="exam">考試日期（簡章公布後請更新）</label><input type="date" id="exam"></div>
+</div>
+
+<style>.bar{height:8px;background:var(--soft);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}.sub{margin:10px 0}.sub div:first-child{display:flex;justify-content:space-between;font-size:.9rem}</style>
+<h2>各科進度</h2>
+<div class="card" id="subs"></div>
+
+<style>.ph{cursor:pointer;text-align:left;width:100%;display:block;margin-top:10px;padding:12px 14px}.ph.now{border-color:var(--acc);background:var(--soft)}</style>
+<h2>五個階段（點一下跳到該階段）</h2>
+<div id="phases"></div>
+
+<style>.sch p{margin:2px 0 0}.sch{padding:10px 0;border-top:1px solid var(--line)}.sch:first-child{border:0;padding-top:0}.warn{color:var(--warn);font-size:.85rem;margin-top:10px}</style>
+<h2>各校考科（116 學年度）</h2>
+<div class="card">
+<div class="sch"><strong>中央資管</strong><p>甲組：計概、資料結構｜乙組：計概、MIS｜聯招，一次筆試可同時填兩組志願｜無複試</p></div>
+<div class="sch"><strong>政大資管</strong><p>資管組：英文 B、計概、MIS｜科技組：英文 B、計概、資料結構｜面試 50%</p></div>
+<div class="sch"><strong>台大資管</strong><p>英文、資訊科技概論、資管導論（含統計）｜口試 40%</p></div>
+<div class="sch"><strong>清大資應所</strong><p>計概 66.7%、英文 33.3%｜無複試</p></div>
+<div class="sch"><strong>陽明交大資管所</strong><p>資訊科技與管理、英文｜複試為書面審查</p></div>
+<div class="warn">整理自大碩（補習班）的彙整頁，不是官方簡章。你考的是 117 學年度，2027 年秋天簡章公布後請逐校核對。</div>
+<p class="mute"><a style="color:var(--acc)" href="https://www.tkbgo.com.tw/schoolZone/graduate/article/toDetail?article_id=1872">查看彙整頁</a></p>
+</div>
+
+<h2>重要節點（預估）</h2>
+<div class="card">
+<p style="margin:0">2027/6：決定中央、政大要考哪一組<br>2027/8：考一次托福<br>2027/9–11：看各校簡章，確認考科、英文規定、撞期<br>2027/11–12：報名、準備書審資料<br>2028/1–2：考前模考、筆試</p>
+</div>
+
+<script>
+const S={cs:'計算機概論',ds:'資料結構／演算法',st:'統計學',mis:'資訊管理',en:'英文／托福'};
+const L=s=>s.split('|');
+const P=[
+{n:'打底期',w:27,d:'計概四大塊、資料結構基礎、統計，托福投入最多',r:{cs:30,ds:20,st:15,en:35},
+u:{cs:L('數字系統與資料表示|數位邏輯|計算機組織|OS：行程與排程|OS：同步與死結|OS：記憶體管理|OS：檔案系統|網路：OSI 與 TCP/IP|網路：IP 與路由|網路：傳輸層與應用層|資料庫：ER 模型|資料庫：SQL|資料庫：正規化|資料庫：交易與索引'),
+ds:L('C/C++ 程式複習|時間複雜度|陣列與鏈結串列|堆疊與佇列|遞迴|樹與二元樹|搜尋樹與平衡樹|Heap|排序|搜尋與雜湊'),
+st:L('敘述統計|機率|隨機變數與分配|抽樣分配|區間估計|假設檢定|變異數分析|卡方檢定|簡單迴歸|複迴歸'),
+en:L('托福閱讀＋單字|托福聽力＋單字|托福口說＋單字|托福寫作＋單字')},cycle:['en']},
+{n:'暑假強化',w:12,d:'演算法與手寫程式、MIS 第一輪、考托福',r:{cs:25,ds:35,st:10,mis:20,en:10},
+u:{cs:L('資訊安全：威脅與防護|加密與認證|軟體工程|人工智慧與機器學習|雲端與新興科技|作業系統與網路回顧'),
+ds:L('圖與走訪|最短路徑與生成樹|貪婪與分治|動態規劃|手寫程式題：線性結構|手寫程式題：樹與圖'),
+st:L('估計與檢定題目|迴歸與 ANOVA 題目'),
+mis:L('資訊系統與組織|IT 與競爭策略|IT 基礎建設|ERP、SCM、CRM|電子商務|知識管理與決策支援'),
+en:L('托福全真模考|托福弱項加強|參加托福考試（已考完則檢討）')}},
+{n:'整合期',w:11,d:'全科第二輪，MIS 加重，開始寫申論',r:{cs:25,ds:25,st:10,mis:30,en:10},
+u:{cs:L('二輪：計算機組織|二輪：作業系統|二輪：網路|二輪：資料庫|二輪：資安與 AI'),
+ds:L('二輪：線性結構|二輪：樹與 Heap|二輪：排序與雜湊|二輪：圖|二輪：動態規劃'),
+st:L('二輪：機率與分配|二輪：估計與檢定|二輪：迴歸'),
+mis:L('系統分析與設計|UML、DFD、ERD 作圖|專案管理|資料分析與商業智慧|資訊倫理與隱私|數位轉型個案與申論'),
+en:L('考研英文閱讀與翻譯')}},
+{n:'考古題期',w:5,d:'逐校寫近五年考古題、整理錯題',r:{cs:30,ds:25,st:10,mis:25,en:10},
+u:{cs:L('考古：中央計概|考古：政大計概|考古：台大資訊科技概論|考古：清大資應計概|考古：陽明交大'),
+ds:L('考古：中央資結|考古：政大資結|考古：台大程式題|錯題重做'),
+st:L('考古：台大統計題'),mis:L('考古：中央 MIS|考古：政大 MIS|考古：台大資管導論'),en:L('各校英文考古題')}},
+{n:'考前衝刺',w:4,d:'限時模考、背重點、調作息',r:{cs:30,ds:25,st:10,mis:25,en:10},
+u:{cs:L('限時模考＋筆記總複習'),ds:L('限時寫題＋常考程式默寫'),st:L('公式與錯題總複習'),mis:L('架構圖與申論題背誦演練'),en:L('限時閱讀')}}
+];
+const NET='https://youtube.com/playlist?list=PLS0SUwlYe8cxktXNovos9xleroaWyb-z5',DBL='https://youtube.com/playlist?list=PLpbuzGqDFzkjVESK1m9zElyCER2xCiHU-',STAT='https://youtu.be/d2BOA0rT55Y';
+const link=(u,t)=>`<a href="${u}" style="color:var(--acc)">${t}</a>`;
+const range=(n,i)=>`第 ${Math.floor(i*n/27)+1}–${Math.floor((i+1)*n/27)} 部`;
+function how(k,text,i){
+if(k==='cs')return '大碩數位課程'+(i<27?`｜${link(NET,'網路')} ${range(97,i)}｜${link(DBL,'資料庫')} ${range(91,i)}`:'');
+if(k==='ds')return /最短路徑|貪婪|動態規劃/.test(text)?'演算法雲端課程':'大碩數位課程';
+if(k==='st')return link(STAT,'統計課程影片');
+if(k==='mis')return '資管導論現場課';
+return '托福雲端課程（聽說讀寫）'}
+const START=new Date(2026,11,14),DAY=864e5,weeks=[];
+P.forEach((p,pi)=>{for(let i=0;i<p.w;i++){const t=Object.keys(p.r).map(k=>{const u=p.u[k];const j=(p.cycle||[]).includes(k)?i%u.length:Math.floor(i*u.length/p.w);const first=Math.ceil(j*p.w/u.length);return{k,text:u[j]+(!(p.cycle||[]).includes(k)&&u.length<p.w&&i>first?'（續：做題與複習）':'')}});weeks.push({pi,t})}});
+let state={done:{},hours:15,exam:'2028-02-01'},cur=0,db=null,base='';
+const $=id=>document.getElementById(id);
+const nowWeek=()=>Math.max(0,Math.min(weeks.length-1,Math.floor((new Date()-START)/(7*DAY))));
+const fmt=d=>`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`;
+const at=n=>new Date(START.getFullYear(),START.getMonth(),START.getDate()+n);
+function render(){
+const w=weeks[cur],p=P[w.pi];
+$('wtitle').textContent=`第 ${cur+1}／${weeks.length} 週 · ${p.n}`;
+$('wdate').textContent=fmt(at(cur*7))+' – '+fmt(at(cur*7+6));
+$('prev').disabled=!cur;$('next').disabled=cur===weeks.length-1;
+const box=$('tasks');box.textContent='';
+w.t.forEach(t=>{const key=cur+'-'+t.k,l=document.createElement('label');l.className='task'+(state.done[key]?' on':'');
+l.innerHTML=`<input type="checkbox"><span><span class="tag">${S[t.k]} · 約 ${Math.round(state.hours*p.r[t.k]/10)/10} 小時</span><br><span class="t"></span><br><span class="mute">${how(t.k,t.text,cur)}</span></span>`;
+l.querySelector('.t').textContent=t.text;const c=l.querySelector('input');c.checked=!!state.done[key];
+c.onchange=()=>{state.done[key]=c.checked;save();render()};box.appendChild(l)});
+let all=0,ok=0,late=0;const by={};
+weeks.forEach((wk,i)=>wk.t.forEach(t=>{const d=!!state.done[i+'-'+t.k];all++;by[t.k]=by[t.k]||[0,0];by[t.k][1]++;if(d){ok++;by[t.k][0]++}else if(i<nowWeek())late++}));
+$('pct').textContent=Math.round(ok/all*100)+'%';$('late').textContent=late;
+const left=Math.ceil((new Date(state.exam+'T00:00')-new Date())/DAY);$('days').textContent=left>0?left:0;
+$('hv').textContent=state.hours+' 小時';$('hours').value=state.hours;$('exam').value=state.exam;
+$('subs').innerHTML=Object.keys(S).map(k=>`<div class="sub"><div><span>${S[k]}</span><span class="mute">${by[k][0]}／${by[k][1]}</span></div><div class="bar"><i style="width:${by[k][0]/by[k][1]*100}%"></i></div></div>`).join('');
+let s=0;const ph=$('phases');ph.textContent='';
+P.forEach((q,i)=>{const from=s;s+=q.w;const b=document.createElement('button');b.className='ph'+(weeks[nowWeek()].pi===i?' now':'');
+b.innerHTML=`<strong>${i+1}. ${q.n}</strong> <span class="mute">${fmt(at(from*7))} – ${fmt(at(s*7-1))}</span><br><span class="mute">${q.d}</span>`;
+b.onclick=()=>{cur=from;render();$('wtitle').scrollIntoView({behavior:'smooth',block:'center'})};ph.appendChild(b)});
+}
+const KEY='implan-v1';
+let chain=Promise.resolve();
+function save(){
+try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}
+if(db){const snap=JSON.parse(JSON.stringify(state));chain=chain.then(()=>db.doc(base+'/state').set(snap)).then(()=>{$('sync').textContent='進度已同步'}).catch(()=>{$('sync').textContent='同步失敗，目前只存在這台裝置'})}
+}
+$('prev').onclick=()=>{cur--;render()};$('next').onclick=()=>{cur++;render()};$('today').onclick=()=>{cur=nowWeek();render()};
+$('hours').oninput=e=>{state.hours=+e.target.value;render()};$('hours').onchange=save;
+$('exam').onchange=e=>{if(e.target.value){state.exam=e.target.value;save();render()}};
+try{const v=JSON.parse(localStorage.getItem(KEY));if(v)state={...state,...v}}catch(e){}
+cur=nowWeek();render();
+(async()=>{try{
+const d=window.claude&&await claude.use('db'),u=window.claude&&await claude.use('user');
+if(!d||!u){$('sync').textContent='進度存在這台裝置的瀏覽器';return}
+base='data/users/'+await u.id();
+d.doc(base+'/state').onSnapshot(s=>{db=d;if(s.exists){const v=s.data();state={...state,...v,done:{...v.done}};render()}$('sync').textContent='進度會跨裝置同步'},()=>{$('sync').textContent='無法連線同步，進度存在這台裝置'});
+}catch(e){$('sync').textContent='進度存在這台裝置的瀏覽器'}})();
+</script>
+</main>
+</body>
+</html>
