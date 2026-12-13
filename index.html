@@ -566,7 +566,7 @@ $('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;
   e.target.value=''};
 
 /* ---------- 雲端同步（Firebase） ---------- */
-const FIREBASE_CONFIG=null; // 填入 Firebase 網頁應用程式設定後即可啟用
+const FIREBASE_CONFIG={apiKey:"AIzaSyARuwpZIDymZ0hYorc_J7fA5lyp3CwcXp8",authDomain:"iwantntu-ff882.firebaseapp.com",projectId:"iwantntu-ff882",storageBucket:"iwantntu-ff882.firebasestorage.app",messagingSenderId:"242227096865",appId:"1:242227096865:web:1065813e278dfa99a8a260"};
 (function(){
   if(!FIREBASE_CONFIG){$('syncTxt').textContent='雲端同步尚未設定';return}
   const V='13.4.0',U=m=>`https://www.gstatic.com/firebasejs/${V}/firebase-${m}.js`;
