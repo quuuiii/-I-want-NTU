@@ -209,9 +209,12 @@ const S={cs:'計算機概論',ds:'資料結構／演算法',mis:'MIS 資訊管�
 const SHORT={cs:'計概',ds:'資結',mis:'MIS',en:'英文',st:'統計'};
 const REASONS=['學校必修課','家教','健身','社團','打工','休息'];
 const P=[
-{n:'寒假：上完托福與計概課程',w:8,hrs:28,d:'每次 3 小時、1.5 倍速，每週約 4 次計概課、3 次托福課，1 月每週 4 小時網路課（約 1/31 上完），2 月改成每週 2 小時統計，再留 3 小時寫筆記；計概約 2 月初上完',r:{cs:68,en:32},u:{
-st:'2 月起：敘述統計、機率',cs:'洪逸計概課程，已上約 15 小時，剩約 23 次 × 3 小時；黃能富網路課程（97 部共約 28 小時，第 3–8 章剩約 21 小時，1.5–2 倍速約 10.5–14 小時）；每週 3 小時寫筆記',en:'托福聽說讀寫課程，各 8 堂'},
-tpl:[[0,0,'cs',3,'計概課'],[0,1,'en',3,'托福課'],[1,0,'cs',3,'計概課'],[1,2,'cs',2,'網路課',{to:'2027-01-31'}],[1,2,'st',2,'統計',{from:'2027-02-01'}],[2,0,'cs',3,'計概課'],[2,1,'en',3,'托福課'],[3,0,'cs',3,'計概課'],[3,2,'cs',2,'網路課',{to:'2027-01-31'}],[4,1,'en',3,'托福課'],[5,1,'cs',3,'寫筆記']]},
+{n:'寒假：上完托福與計概課程',w:8,hrs:28,d:'週一到週四早上托福（精神最好時）、下午計概課（一天一次）；週一晚上回顧 1 小時；週五早上網路課（2 月起改統計）、下午週檢討；週六早上整理計概筆記與習題，週六下午當緩衝；週三、五、六晚上和週日留白',r:{cs:65,en:29,st:6},u:{
+en:'托福聽說讀寫課程，各 8 堂，每週一到四早上 2 小時',cs:'洪逸計概課程（剩約 23 次 × 3 小時，約 2 月中上完）；黃能富網路課程（第 3–8 章剩約 21 小時，1.5–2 倍速約 10.5–14 小時，1 月每週五早上）；週六早上筆記整理＋習題',st:'2 月起每週五早上：敘述統計、機率'},
+tpl:[[0,0,'en',2,'托福課'],[1,0,'en',2,'托福課'],[2,0,'en',2,'托福課'],[3,0,'en',2,'托福課'],
+[0,1,'cs',3,'計概課'],[1,1,'cs',3,'計概課'],[2,1,'cs',3,'計概課'],[3,1,'cs',3,'計概課'],
+[0,2,'cs',1,'回顧'],[4,0,'cs',3,'網路課',{to:'2027-01-31'}],[4,0,'st',3,'統計',{from:'2027-02-01'}],[4,1,'cs',1,'週檢討'],[5,0,'cs',3,'筆記整理＋習題']],
+buffer:[[5,1]]},
 {n:'下學期：資結課程＋計概複習',w:16,hrs:15,d:'每週 2 次資結課，約 5 月底上完；其餘時間計概做題、統計、托福練習',r:{ds:40,cs:27,en:20,st:13},u:{
 ds:'洪逸資結課程，約 26 次 × 3 小時',cs:'作業系統、網路、資料庫做題',st:'抽樣分配到複迴歸',en:'托福練習＋單字'},
 tpl:[[1,2,'ds',3,'資結課'],[3,2,'ds',3,'資結課'],[0,2,'cs',2],[5,0,'cs',2],[2,2,'en',2],[6,1,'en',1],[4,2,'st',2]]},
@@ -293,6 +296,9 @@ const SEEDS={'yilan-2027':{'2027-01-04':['1-0','1-1','1-2','2-0','2-1','2-2','3-
 for(const [id,sd] of Object.entries(SEEDS)){if(state.seeded.includes(id))continue;
   for(const [w,cells] of Object.entries(sd)){if(w==='reason')continue;const b=(state.weeks[w]||(state.weeks[w]={blocked:{}})).blocked;cells.forEach(c=>{if(!(c in b))b[c]=sd.reason})}
   state.seeded.push(id);try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+if(!state.seeded.includes('winter-v2')){for(let n=0;n<8;n++){const w=add(START,7*n),ds=Array.from({length:7},(_,i)=>iso(add(w,i)));
+    state.plans=state.plans.filter(p=>!(ds.includes(p.date)&&p.s!==undefined&&p.t&&!p.done));delete state.autoFilled[iso(w)]}
+  state.seeded.push('winter-v2');try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
 if(state.logs.length){migrateLogs(state);try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));storageOK=true}catch(e){storageOK=false;toast('瀏覽器無法儲存，請先匯出備份')}}
 
@@ -513,14 +519,13 @@ function applySuggest(){const p=P[WEEKS[planIndex()]];if(wk<add(START,-6)||!p.tp
   for(const [d,sl,k,h,t,w] of p.tpl){if(dates[d]<STUDY_FROM)continue;if(w&&((w.to&&dates[d]>w.to)||(w.from&&dates[d]<w.from)))continue;
     if(busy(d,sl)){left.push([k,h,t]);continue}
     mk(dates[d],k,h,sl,t);n++}
-  const free=[];for(const sl of [0,1,2])for(let d=0;d<7;d++)free.push([d,sl]);
-  for(const [k,h,t] of left){const f=free.find(([d,sl])=>!busy(d,sl));if(!f){lost++;continue}
+  const free=p.buffer||[],dup=(d,t)=>t&&t.endsWith('課')&&state.plans.some(x=>x.date===dates[d]&&x.t===t);
+  left.sort((a,b)=>b[1]-a[1]);for(const [k,h,t] of left){const f=free.find(([d,sl])=>!busy(d,sl)&&dates[d]>=STUDY_FROM&&!dup(d,t));if(!f){lost++;continue}
     mk(dates[f[0]],k,h,f[1],t);n++;moved++}
   state.autoFilled[iso(wk)]=true;return {n,moved,lost}}
 function autoSuggest(){const k=iso(wk);if(state.autoFilled[k]||wk<add(START,-6))return;const dates=weekDates();
   if(Object.keys(state.template).length){const bm=blockedMap();setBlockedMap({...state.template,...bm})}
-  if(state.plans.some(p=>dates.includes(p.date))){state.autoFilled[k]=true;save();return}
-  const r=applySuggest();if(r){save();if(r.n)toast(`已自動帶入這週的建議排程（${r.n} 格${r.moved?`，${r.moved} 格因為不可用改排到其他空檔`:''}）`)}}
+  const r=applySuggest();if(r){save();if(r.n)toast(`已自動帶入這週的建議排程（${r.n} 格${r.moved?`，${r.moved} 格移到緩衝時段`:''}${r.lost?`，${r.lost} 格因為不可用沒排`:''}）`)}}
 $('applySug').onclick=()=>{snap();const r=applySuggest();if(!r)return toast('這個階段沒有建議排程，可以自己點格子排');
   save();render();toast(r.n?`已排入 ${r.n} 格${r.moved?`，其中 ${r.moved} 格改排到其他空檔`:''}${r.lost?`，${r.lost} 格排不下`:''}`:'沒有可排的空格',r.n>0)};
 $('clearPlans').onclick=()=>{const dates=weekDates();if(!state.plans.some(p=>dates.includes(p.date)))return toast('這週沒有計畫');
