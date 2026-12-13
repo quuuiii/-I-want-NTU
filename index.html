@@ -171,6 +171,7 @@ textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:8
 
 <section data-tab="day">
 <div class="dayhead"><div class="row"><button class="link" id="prevD" aria-label="前一天">‹</button><b id="dDate"></b><button class="link" id="nextD" aria-label="後一天">›</button><button class="link" id="todayD">今天</button></div><b id="dDay"></b></div>
+<div class="mute" id="dBusy" style="margin-top:6px"></div>
 <div class="planner">
  <div>
   <div class="box"><h4>TO DO</h4><div id="todos"></div><form id="todoF" class="row" style="margin-top:6px" autocomplete="off"><input name="t" maxlength="60" placeholder="新增待辦" style="flex:1"><button>新增</button></form></div>
@@ -206,11 +207,11 @@ const KEY='gs117-v3',DAY=864e5,START=new Date(2026,11,28),STUDY_FROM='2027-01-01
 const SL=['早上','下午','晚上'],SLS=['早','午','晚'];
 const S={cs:'計算機概論',ds:'資料結構／演算法',mis:'MIS 資訊管理',en:'英文／托福',st:'統計學'};
 const SHORT={cs:'計概',ds:'資結',mis:'MIS',en:'英文',st:'統計'};
-const REASONS=['學校必修課','家教','社團','打工','休息'];
+const REASONS=['學校必修課','家教','健身','社團','打工','休息'];
 const P=[
-{n:'寒假：上完托福與計概課程',w:8,hrs:28,d:'每次 3 小時、1.5 倍速，每週約 4 次計概課、3 次托福課、4 小時網路課，再留 3 小時寫筆記；計概約 2 月初上完，統計留到下學期',r:{cs:68,en:32},u:{
-cs:'洪逸計概課程，已上約 15 小時，剩約 23 次 × 3 小時；黃能富網路課程（YouTube 97 部，已上完第 2 章）；每週 3 小時寫筆記',en:'托福聽說讀寫課程，各 8 堂'},
-tpl:[[0,0,'cs',3,'計概課'],[0,1,'en',3,'托福課'],[1,0,'cs',3,'計概課'],[1,2,'cs',2,'網路課'],[2,0,'cs',3,'計概課'],[2,1,'en',3,'托福課'],[3,0,'cs',3,'計概課'],[3,2,'cs',2,'網路課'],[4,1,'en',3,'托福課'],[5,1,'cs',3,'寫筆記']]},
+{n:'寒假：上完托福與計概課程',w:8,hrs:28,d:'每次 3 小時、1.5 倍速，每週約 4 次計概課、3 次托福課，1 月每週 4 小時網路課（約 1/31 上完），2 月改成每週 2 小時統計，再留 3 小時寫筆記；計概約 2 月初上完',r:{cs:68,en:32},u:{
+st:'2 月起：敘述統計、機率',cs:'洪逸計概課程，已上約 15 小時，剩約 23 次 × 3 小時；黃能富網路課程（97 部共約 28 小時，第 3–8 章剩約 21 小時，1.5–2 倍速約 10.5–14 小時）；每週 3 小時寫筆記',en:'托福聽說讀寫課程，各 8 堂'},
+tpl:[[0,0,'cs',3,'計概課'],[0,1,'en',3,'托福課'],[1,0,'cs',3,'計概課'],[1,2,'cs',2,'網路課',{to:'2027-01-31'}],[1,2,'st',2,'統計',{from:'2027-02-01'}],[2,0,'cs',3,'計概課'],[2,1,'en',3,'托福課'],[3,0,'cs',3,'計概課'],[3,2,'cs',2,'網路課',{to:'2027-01-31'}],[4,1,'en',3,'托福課'],[5,1,'cs',3,'寫筆記']]},
 {n:'下學期：資結課程＋計概複習',w:16,hrs:15,d:'每週 2 次資結課，約 5 月底上完；其餘時間計概做題、統計、托福練習',r:{ds:40,cs:27,en:20,st:13},u:{
 ds:'洪逸資結課程，約 26 次 × 3 小時',cs:'作業系統、網路、資料庫做題',st:'抽樣分配到複迴歸',en:'托福練習＋單字'},
 tpl:[[1,2,'ds',3,'資結課'],[3,2,'ds',3,'資結課'],[0,2,'cs',2],[5,0,'cs',2],[2,2,'en',2],[6,1,'en',1],[4,2,'st',2]]},
@@ -228,7 +229,7 @@ const COURSES=[
 {id:'tr',n:'托福閱讀',k:'en',total:8,u:'堂',from:'2027-01-01',to:'2027-02-21'},
 {id:'tw',n:'托福寫作',k:'en',total:8,u:'堂',from:'2027-01-01',to:'2027-02-21'},
 {id:'hcs',n:'計概（洪逸）',k:'cs',total:28,u:'次',from:'2027-01-01',to:'2027-02-21',m:7586,pre:5},
-{id:'net',n:'網路（黃能富）',k:'cs',total:97,u:'部',from:'2027-01-01',to:'2027-02-21'},
+{id:'net',n:'網路（黃能富）',k:'cs',total:97,u:'部',from:'2027-01-01',to:'2027-01-31',m:1693,pre:26},
 {id:'hds',n:'資結（洪逸）',k:'ds',total:26,u:'次',from:'2027-02-22',to:'2027-05-23',m:6804}];
 const WEEKS=[];P.forEach((p,pi)=>{for(let i=0;i<p.w;i++)WEEKS.push(pi)});
 
@@ -398,6 +399,8 @@ function render(){renderTabs();renderTop();renderCourses();renderWeek();renderDa
 function renderDay(){
   const date=pd(dd),diff=Math.ceil((pd(state.exam)-date)/DAY);
   $('dDate').textContent=`${date.getFullYear()}/${md(date)} (${WD[(date.getDay()+6)%7]})`;
+  {const mon=monday(date),j=(date.getDay()+6)%7,bmap=(state.weeks[iso(mon)]||{}).blocked||{},busy=[0,1,2].filter(s=>(j+'-'+s) in bmap).map(s=>`${SL[s]}${bmap[j+'-'+s]?' '+esc(bmap[j+'-'+s]):''}`);
+   $('dBusy').innerHTML=busy.length?'不可用：'+busy.join('、'):''}
   $('dDay').textContent=diff>0?`D-${diff}`:diff===0?'D-Day':`D+${-diff}`;
   const pl=state.plans.filter(p=>p.date===dd).sort((a,b)=>(a.s??9)-(b.s??9)),LG=allLogs().filter(l=>l.date===dd),got=k=>sum(LG.filter(l=>l.k===k),l=>l.h);
   const planH=k=>sum(pl.filter(p=>p.k===k),p=>p.h);
@@ -455,6 +458,7 @@ function openSlot(c){
     D.innerHTML=`${title}<div class="mute">不可用時段</div><hr><label class="mute">原因</label>
     <div class="row quick" style="margin:6px 0">${REASONS.map(r=>`<button data-r="${r}">${r}</button>`).join('')}</div>
     <div class="row"><input id="rs" maxlength="30" value="${esc(bm[c])}" style="flex:1"><button data-a="reason">修改原因</button></div>
+    <label class="mute row" style="margin-top:6px"><input type="checkbox" id="rep" ${c in state.template?'checked':''}> 每週這個時段都一樣（固定範本）</label>
     <hr><div class="mute">改排科目（會先恢復為空檔）</div>
     <div class="sub">${Object.keys(S).map((k,i)=>`<button class="${k}${i===0?' on':''}" data-k="${k}"><span class="dot"></span>${SHORT[k]}</button>`).join('')}</div>
     <div class="row"><label class="mute">時數 <input id="ph" type="number" min="0.5" max="${state.slotHours}" step="0.5" value="${state.slotHours}" style="width:70px"></label><button class="pri" data-a="plan">改排這科</button></div>
@@ -468,6 +472,7 @@ function openSlot(c){
     <hr><div class="mute">或標記為不可用</div>
     <div class="row quick" style="margin:6px 0">${REASONS.map(r=>`<button data-r="${r}">${r}</button>`).join('')}</div>
     <div class="row"><input id="rs" maxlength="30" placeholder="原因（選填）" style="flex:1"><button data-a="block">標記不可用</button></div>
+    <label class="mute row" style="margin-top:6px"><input type="checkbox" id="rep"> 每週這個時段都一樣（之後每週自動標記）</label>
     <div class="row" style="margin-top:14px;justify-content:flex-end"><button data-a="close">關閉</button></div>`;
   }
   D.onclick=e=>{
@@ -486,9 +491,10 @@ function openSlot(c){
       const p=state.plans.find(p=>p.date===date&&p.k===k&&p.s===s);if(p)p.h+=h;else state.plans.push({id:uid(),date,k,h,s});
       D.close();save();render();return toast(`已排入 ${SHORT[k]} ${hr(h)}`,true)}
     const m={...bm};let moved=0;
-    if(act==='block'){m[c]=rs;moved=setBlockedMap(m)}
-    if(act==='reason'){m[c]=rs;setBlockedMap(m)}
-    if(act==='unblock'){delete m[c];setBlockedMap(m)}
+    const rep=D.querySelector('#rep')?.checked;
+    if(act==='block'){m[c]=rs;moved=setBlockedMap(m);if(rep)state.template[c]=rs}
+    if(act==='reason'){m[c]=rs;setBlockedMap(m);if(rep)state.template[c]=rs;else delete state.template[c]}
+    if(act==='unblock'){delete m[c];setBlockedMap(m);if(c in state.template&&!rep)delete state.template[c]}
     D.close();save();render();
     toast(act==='unblock'?'已改回可用':moved?'已標記不可用，原本排在這格的計畫移到當天未分時段':'已標記不可用',true)};
   D.showModal();
@@ -504,7 +510,7 @@ function applySuggest(){const p=P[WEEKS[planIndex()]];if(wk<add(START,-6)||!p.tp
   const dates=weekDates(),bm=blockedMap(),busy=(d,sl)=>(d+'-'+sl) in bm||dates[d]<STUDY_FROM||state.plans.some(x=>x.date===dates[d]&&x.s===sl);
   let n=0,moved=0,lost=0;const left=[];
   const mk=(date,k,h,sl,t)=>{const x={id:uid(),date,k,h:Math.min(h,state.slotHours),s:sl};if(t)x.t=t;state.plans.push(x)};
-  for(const [d,sl,k,h,t] of p.tpl){if(dates[d]<STUDY_FROM)continue;
+  for(const [d,sl,k,h,t,w] of p.tpl){if(dates[d]<STUDY_FROM)continue;if(w&&((w.to&&dates[d]>w.to)||(w.from&&dates[d]<w.from)))continue;
     if(busy(d,sl)){left.push([k,h,t]);continue}
     mk(dates[d],k,h,sl,t);n++}
   const free=[];for(const sl of [0,1,2])for(let d=0;d<7;d++)free.push([d,sl]);
@@ -512,6 +518,7 @@ function applySuggest(){const p=P[WEEKS[planIndex()]];if(wk<add(START,-6)||!p.tp
     mk(dates[f[0]],k,h,f[1],t);n++;moved++}
   state.autoFilled[iso(wk)]=true;return {n,moved,lost}}
 function autoSuggest(){const k=iso(wk);if(state.autoFilled[k]||wk<add(START,-6))return;const dates=weekDates();
+  if(Object.keys(state.template).length){const bm=blockedMap();setBlockedMap({...state.template,...bm})}
   if(state.plans.some(p=>dates.includes(p.date))){state.autoFilled[k]=true;save();return}
   const r=applySuggest();if(r){save();if(r.n)toast(`已自動帶入這週的建議排程（${r.n} 格${r.moved?`，${r.moved} 格因為不可用改排到其他空檔`:''}）`)}}
 $('applySug').onclick=()=>{snap();const r=applySuggest();if(!r)return toast('這個階段沒有建議排程，可以自己點格子排');
