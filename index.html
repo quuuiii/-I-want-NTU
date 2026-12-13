@@ -34,6 +34,12 @@ section[data-tab]{display:none}section[data-tab].on{display:block}
 .cs{--c:var(--cs)}.ds{--c:var(--ds)}.mis{--c:var(--mis)}.en{--c:var(--en)}.st{--c:var(--st)}
 .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--c);margin-right:7px;vertical-align:1px;flex:none}
 .subj{display:grid;grid-template-columns:120px 1fr 92px;gap:12px;align-items:center;padding:5px 0;font-size:14px}
+.course{display:grid;grid-template-columns:120px 1fr;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.course .dots{display:flex;flex-wrap:wrap;gap:4px}
+.course .dots button{width:16px;height:16px;padding:0;border-radius:50%;border:1.5px solid var(--line)}
+.course .dots button.on{background:var(--c);border-color:var(--c)}
+.course .dots button.due{border-color:var(--mute)}
+@media (max-width:520px){.course{grid-template-columns:1fr;gap:4px}}
 .subj .num{text-align:right;color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
 table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
 th{font-weight:500;color:var(--mute);font-size:12px;text-align:right;padding:0 0 6px}th:first-child{text-align:left}
@@ -126,6 +132,9 @@ textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:8
 <div class="between" style="margin-bottom:8px"><span id="totalTxt"></span><span class="mute" id="totalPct"></span></div>
 <div class="bar"><i id="totalBar"></i></div>
 <div id="subs" style="margin-top:14px"></div>
+<h2>課程進度</h2>
+<div id="courses"></div>
+<div class="mute" style="margin-top:8px">點圓點標記上到第幾堂（次）。洪逸課程以 1.5 倍速、每次 3 小時計算，課程有效期限 2027/12/31。</div>
 </section>
 
 <section data-tab="week">
@@ -137,7 +146,7 @@ textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:8
 
 <div class="between" style="margin-top:18px">
   <span class="mute">點格子：排科目，或標記為不可用</span>
-  <div class="row"><button id="saveTpl">儲存為每週固定範本</button><button id="applyTpl">套用固定範本</button></div>
+  <div class="row"><button id="saveTpl">儲存為每週固定範本</button><button id="applyTpl">套用固定範本</button><button id="applySug" class="pri">套用建議排程</button></div>
 </div>
 <div class="calwrap"><div class="cal" id="cal"></div></div>
 <div class="capline" id="cap"></div>
@@ -193,14 +202,18 @@ textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:8
 
 <script>
 'use strict';
-const KEY='gs117-v3',DAY=864e5,START=new Date(2026,11,28),BREAK_END=new Date(2027,1,22),BREAK_HRS=25,WD=['一','二','三','四','五','六','日'];
+const KEY='gs117-v3',DAY=864e5,START=new Date(2026,11,28),STUDY_FROM='2027-01-01',WD=['一','二','三','四','五','六','日'];
 const SL=['早上','下午','晚上'],SLS=['早','午','晚'];
 const S={cs:'計算機概論',ds:'資料結構／演算法',mis:'MIS 資訊管理',en:'英文／托福',st:'統計學'};
 const SHORT={cs:'計概',ds:'資結',mis:'MIS',en:'英文',st:'統計'};
 const REASONS=['學校必修課','家教','社團','打工','休息'];
 const P=[
-{n:'基礎打底',w:24,hrs:15,d:'計概四大塊、資料結構基礎、統計，托福投入最多',r:{cs:30,ds:20,st:15,en:35},u:{
-cs:'數字系統、數位邏輯、計算機組織、作業系統、網路、資料庫',ds:'C/C++、複雜度、線性結構、遞迴、樹、Heap、排序、雜湊',st:'敘述統計到複迴歸',en:'托福聽說讀寫＋單字'}},
+{n:'寒假：上完托福與計概課程',w:8,hrs:25,d:'每次 3 小時、1.5 倍速，每週約 4 次計概、3 次托福，剩下時間給統計與單字',r:{cs:48,en:36,st:16},u:{
+cs:'洪逸計概課程，約 29 次 × 3 小時',en:'托福聽說讀寫課程，各 8 堂',st:'敘述統計、機率'},
+tpl:[[0,0,'cs',3],[0,1,'en',3],[1,0,'cs',3],[1,2,'st',2],[2,0,'cs',3],[2,1,'en',3],[3,0,'cs',3],[4,1,'en',3],[4,2,'st',2]]},
+{n:'下學期：資結課程＋計概複習',w:16,hrs:15,d:'每週 2 次資結課，約 5 月底上完；其餘時間計概做題、統計、托福練習',r:{ds:40,cs:27,en:20,st:13},u:{
+ds:'洪逸資結課程，約 26 次 × 3 小時',cs:'作業系統、網路、資料庫做題',st:'抽樣分配到複迴歸',en:'托福練習＋單字'},
+tpl:[[1,2,'ds',3],[3,2,'ds',3],[0,2,'cs',2],[5,0,'cs',2],[2,2,'en',2],[6,1,'en',1],[4,2,'st',2]]},
 {n:'暑期強化',w:12,hrs:30,d:'演算法與手寫程式、MIS 第一輪、考托福',r:{cs:25,ds:35,st:10,mis:20,en:10},u:{
 cs:'資安、軟工、AI、雲端與新興科技',ds:'圖、最短路徑、貪婪、分治、動態規劃、手寫程式題',st:'估計、檢定、迴歸題目',mis:'資訊系統與組織、競爭策略、ERP/SCM/CRM、電子商務',en:'托福模考與正式考試'}},
 {n:'題庫衝刺',w:11,hrs:20,d:'全科第二輪、大量刷題，MIS 加重並練申論',r:{cs:25,ds:25,st:10,mis:30,en:10},u:{
@@ -209,6 +222,13 @@ cs:'全範圍二輪',ds:'全範圍二輪',st:'全範圍二輪',mis:'系統分析
 cs:'中央、政大、台大、清大、陽明交大考古題',ds:'中央、政大資結，台大程式題，錯題重做',st:'台大統計題',mis:'中央、政大 MIS，台大資管導論',en:'各校英文考古題'}},
 {n:'考前總複習',w:4,hrs:30,d:'限時模考、背重點、調整作息',r:{cs:30,ds:25,st:10,mis:25,en:10},u:{
 cs:'限時模考＋筆記總複習',ds:'限時寫題＋常考程式默寫',st:'公式與錯題',mis:'架構圖與申論題',en:'限時閱讀'}}];
+const COURSES=[
+{id:'tl',n:'托福聽力',k:'en',total:8,u:'堂',from:'2027-01-01',to:'2027-02-21'},
+{id:'ts',n:'托福口說',k:'en',total:8,u:'堂',from:'2027-01-01',to:'2027-02-21'},
+{id:'tr',n:'托福閱讀',k:'en',total:8,u:'堂',from:'2027-01-01',to:'2027-02-21'},
+{id:'tw',n:'托福寫作',k:'en',total:8,u:'堂',from:'2027-01-01',to:'2027-02-21'},
+{id:'hcs',n:'計概（洪逸）',k:'cs',total:29,u:'次',from:'2027-01-01',to:'2027-02-21',m:7586},
+{id:'hds',n:'資結（洪逸）',k:'ds',total:26,u:'次',from:'2027-02-22',to:'2027-05-23',m:6804}];
 const WEEKS=[];P.forEach((p,pi)=>{for(let i=0;i<p.w;i++)WEEKS.push(pi)});
 
 const $=id=>document.getElementById(id);
@@ -226,7 +246,7 @@ const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
 const ISO=/^\d{4}-\d{2}-\d{2}$/,CELL=/^[0-6]-[0-2]$/;
 
 /* ---------- 資料 ---------- */
-const blank=()=>({v:3,exam:'2028-02-01',target:15,plans:[],logs:[],slotHours:3,basis:'ratio',template:{},weeks:{},weekTarget:{},track:{},notes:{},todos:{},dayNote:{}});
+const blank=()=>({v:3,exam:'2028-02-01',target:15,plans:[],logs:[],slotHours:3,basis:'ratio',template:{},weeks:{},weekTarget:{},course:{},track:{},notes:{},todos:{},dayNote:{}});
 function cleanMap(m){const o={};if(m&&typeof m==='object')for(const [c,r] of Object.entries(m))if(CELL.test(c))o[c]=String(r??'').slice(0,30);return o}
 function clean(o){
   if(o&&o.v===2)return fromV2(o);
@@ -237,6 +257,7 @@ function clean(o){
   if(Number.isFinite(+o.slotHours)&&+o.slotHours>=1&&+o.slotHours<=6)s.slotHours=half(+o.slotHours);
   if(['ratio','min'].includes(o.basis))s.basis=o.basis;
   s.template=cleanMap(o.template);
+  for(const c of COURSES){const v=+((o.course||{})[c.id]);if(Number.isInteger(v)&&v>0&&v<=c.total)s.course[c.id]=v}
   for(const [k,v] of Object.entries(o.weekTarget&&typeof o.weekTarget==='object'?o.weekTarget:{}))if(ISO.test(k)&&Number.isFinite(+v)&&+v>=0&&+v<=80)s.weekTarget[k]=+v;
   for(const [k,w] of Object.entries(o.weeks||{}))if(ISO.test(k)&&w)s.weeks[k]={blocked:cleanMap(w.blocked)};
   s.plans=o.plans.filter(p=>p&&ISO.test(p.date)&&S[p.k]&&h(p.h)).map(p=>{const x={id:String(p.id).replace(/\W/g,'')||uid(),date:p.date,k:p.k,h:h(p.h)};if([0,1,2].includes(p.s))x.s=p.s;if(p.done)x.done=true;return x});
@@ -280,7 +301,7 @@ function allLogs(){const out=[];
     for(const k in c)out.push({id:'tl-'+date+k,date,k,h:c[k]/6,note:(state.notes[date]||{})[k]||'',tl:true})}
   return out}
 try{const t=localStorage.getItem('gs117-tab');if(['total','week','day','phases','info'].includes(t))tab=t}catch(e){}
-function defTarget(d){if(d<START)return 0;const i=Math.min(WEEKS.length-1,Math.floor((d-START)/(7*DAY)));if(i===0)return 8;return d<BREAK_END?BREAK_HRS:P[WEEKS[i]].hrs}
+function defTarget(d){if(d<START)return 0;const i=Math.min(WEEKS.length-1,Math.floor((d-START)/(7*DAY)));if(i===0)return 8;return P[WEEKS[i]].hrs}
 const weekTarget=d=>state.weekTarget[iso(d)]??defTarget(d);
 const planIndex=()=>Math.max(0,Math.min(WEEKS.length-1,Math.floor((wk-START)/(7*DAY))));
 const weekDates=()=>Array.from({length:7},(_,i)=>iso(add(wk,i)));
@@ -323,7 +344,7 @@ function renderCal(){
   const c=capacity();
   $('cap').innerHTML=`本週可讀上限：<b>${hr(c.lim)}</b>（已扣除 ${hr(c.bh)} 不可用時間）<span class="mute">　方格可用 ${hr(c.avail)} / ${hr(c.tot)}</span>`;
   if(document.activeElement!==$('target'))$('target').value=weekTarget(wk);
-  $('tdef').textContent=iso(wk) in state.weekTarget?`（建議 ${defTarget(wk)}）`:wk<START?'（計畫還沒開始）':wk<BREAK_END?'（寒假建議值）':'（本階段建議值）';
+  $('tdef').textContent=iso(wk) in state.weekTarget?`（建議 ${defTarget(wk)}）`:wk<START?'（計畫還沒開始）':'（本階段建議值）';
   if(document.activeElement!==$('slotH'))$('slotH').value=state.slotHours;$('basis').value=state.basis;
 }
 function renderWeek(){
@@ -348,7 +369,7 @@ function renderPhases(){
   const now=Math.max(0,Math.min(WEEKS.length-1,Math.floor((today()-START)/(7*DAY))));let s=0;
   $('phases').innerHTML=P.map((p,i)=>{const from=s;s+=p.w;const cur=WEEKS[now]===i,a=add(START,from*7),b=add(START,s*7-1);
     return `<details class="${cur?'now':''}"${cur?' open':''}><summary><span><b>${i+1}. ${p.n}</b> <span class="mute">${a.getFullYear()}/${md(a)} – ${b.getFullYear()}/${md(b)}</span></span></summary><div>
-    <p>${p.d}　<span class="mute">每週約 ${p.hrs}h${i===0?`（寒假到 ${md(add(BREAK_END,-1))} 前約 ${BREAK_HRS}h）`:''}</span></p><ul>${Object.keys(p.u).map(k=>`<li class="${k}" style="list-style:none;margin-left:-18px"><span class="dot"></span>${SHORT[k]} ${p.r[k]}%　<span class="mute">${p.u[k]}</span></li>`).join('')}</ul></div></details>`}).join('');
+    <p>${p.d}　<span class="mute">每週約 ${p.hrs}h${i===0?'（第一週只算 1/1 起，約 8h）':''}</span></p><ul>${Object.keys(p.u).map(k=>`<li class="${k}" style="list-style:none;margin-left:-18px"><span class="dot"></span>${SHORT[k]} ${p.r[k]}%　<span class="mute">${p.u[k]}</span></li>`).join('')}</ul></div></details>`}).join('');
 }
 const NET='https://youtube.com/playlist?list=PLS0SUwlYe8cxktXNovos9xleroaWyb-z5',DBL='https://youtube.com/playlist?list=PLpbuzGqDFzkjVESK1m9zElyCER2xCiHU-',STAT='https://youtu.be/d2BOA0rT55Y';
 const a=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
@@ -358,7 +379,13 @@ const INFO={
 '撞期提醒':`<p>116 學年度筆試：中央 2027/1/29、政大 2027/2/1–2。</p><p>政大兩組能否同時報考，簡章未寫明；要確認兩組考試節次是否衝突。</p><p class="mute">117 學年度日期尚未公布。</p>`,
 '課程資源':`<ul><li>計概：大碩數位課程｜${a(NET,'網路')}｜${a(DBL,'資料庫')}</li><li>資結：大碩數位課程；演算法：雲端課程</li><li>MIS：資管導論現場課</li><li>英文：托福雲端課程（聽說讀寫）</li><li>統計：${a(STAT,'統計課程影片')}</li></ul>`};
 function renderInfo(){$('info').innerHTML=Object.entries(INFO).map(([n,h])=>`<details><summary><b style="font-weight:500">${n}</b></summary><div>${h}</div></details>`).join('')}
-function render(){renderTabs();renderTop();renderWeek();renderDay()}
+function renderCourses(){const t=today();
+  $('courses').innerHTML=COURSES.map(c=>{const n=state.course[c.id]||0,a=pd(c.from),b=pd(c.to),f=Math.max(0,Math.min(1,(t-a)/(b-a+DAY))),due=Math.ceil(f*c.total);
+    return `<div class="course ${c.k}"><div><span class="dot"></span>${c.n}<div class="mute">${n}/${c.total} ${c.u}${c.m?` · 約 ${Math.round(c.m/60/1.5)}h`:''}</div></div><div><div class="dots">${Array.from({length:c.total},(_,i)=>`<button data-c="${c.id}" data-i="${i}" class="${i<n?'on':i<due?'due':''}" aria-label="${c.n} 第 ${i+1} ${c.u}"></button>`).join('')}</div>
+    <div class="mute" style="margin-top:4px">${md(a)} – ${md(b)}　${t<a?'還沒開始':n>=c.total?'已上完':n>=due?'進度超前或剛好':`照進度應該上到第 ${due} ${c.u}`}</div></div></div>`}).join('')}
+$('courses').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=b.dataset.c,i=+b.dataset.i,n=state.course[c]||0,v=n===i+1?i:i+1;
+  if(v)state.course[c]=v;else delete state.course[c];save();renderCourses()};
+function render(){renderTabs();renderTop();renderCourses();renderWeek();renderDay()}
 
 /* ---------- 每日計畫表 ---------- */
 function renderDay(){
@@ -466,6 +493,12 @@ $('saveTpl').onclick=()=>{const m=blockedMap(),n=Object.keys(m).length;
   clearArmed=false;snap();state.template={...m};save();toast(`已儲存固定範本（${n} 格）`,true)};
 $('applyTpl').onclick=()=>{const n=Object.keys(state.template).length;if(!n)return toast('還沒有儲存固定範本');
   snap();const moved=setBlockedMap({...blockedMap(),...state.template});save();render();toast(`已套用範本（${n} 格）${moved?'，部分計畫移到當天未分時段':''}`,true)};
+$('applySug').onclick=()=>{const p=P[WEEKS[planIndex()]];if(wk<add(START,-6)||!p.tpl)return toast('這個階段沒有建議排程，可以自己點格子排');
+  snap();const dates=weekDates(),bm=blockedMap();let n=0,skip=0;
+  for(const [d,sl,k,h] of p.tpl){const date=dates[d];if(date<STUDY_FROM)continue;
+    if((d+'-'+sl) in bm||state.plans.some(x=>x.date===date&&x.s===sl)){skip++;continue}
+    state.plans.push({id:uid(),date,k,h:Math.min(h,state.slotHours),s:sl});n++}
+  save();render();toast(n?`已排入 ${n} 格${skip?`，${skip} 格因為不可用或已有安排跳過`:''}`:'沒有可排的空格',n>0)};
 $('slotH').onchange=e=>{state.slotHours=Math.max(1,Math.min(6,half(+e.target.value)||3));save();render()};
 $('basis').onchange=e=>{state.basis=e.target.value;save();render()};
 
