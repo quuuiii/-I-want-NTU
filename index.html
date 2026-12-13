@@ -208,12 +208,12 @@ const S={cs:'計算機概論',ds:'資料結構／演算法',mis:'MIS 資訊管�
 const SHORT={cs:'計概',ds:'資結',mis:'MIS',en:'英文',st:'統計'};
 const REASONS=['學校必修課','家教','社團','打工','休息'];
 const P=[
-{n:'寒假：上完托福與計概課程',w:8,hrs:25,d:'每次 3 小時、1.5 倍速，每週約 4 次計概、3 次托福，計概約 2 月初上完，剩下時間給統計與單字',r:{cs:48,en:36,st:16},u:{
-cs:'洪逸計概課程，已上約 15 小時，剩約 23 次 × 3 小時',en:'托福聽說讀寫課程，各 8 堂',st:'敘述統計、機率'},
-tpl:[[0,0,'cs',3],[0,1,'en',3],[1,0,'cs',3],[1,2,'st',2],[2,0,'cs',3],[2,1,'en',3],[3,0,'cs',3],[4,1,'en',3],[4,2,'st',2]]},
+{n:'寒假：上完托福與計概課程',w:8,hrs:28,d:'每次 3 小時、1.5 倍速，每週約 4 次計概課、3 次托福課、4 小時網路課，再留 3 小時寫筆記；計概約 2 月初上完，統計留到下學期',r:{cs:68,en:32},u:{
+cs:'洪逸計概課程，已上約 15 小時，剩約 23 次 × 3 小時；黃能富網路課程（YouTube 97 部，已上完第 2 章）；每週 3 小時寫筆記',en:'托福聽說讀寫課程，各 8 堂'},
+tpl:[[0,0,'cs',3,'計概課'],[0,1,'en',3,'托福課'],[1,0,'cs',3,'計概課'],[1,2,'cs',2,'網路課'],[2,0,'cs',3,'計概課'],[2,1,'en',3,'托福課'],[3,0,'cs',3,'計概課'],[3,2,'cs',2,'網路課'],[4,1,'en',3,'托福課'],[5,1,'cs',3,'寫筆記']]},
 {n:'下學期：資結課程＋計概複習',w:16,hrs:15,d:'每週 2 次資結課，約 5 月底上完；其餘時間計概做題、統計、托福練習',r:{ds:40,cs:27,en:20,st:13},u:{
 ds:'洪逸資結課程，約 26 次 × 3 小時',cs:'作業系統、網路、資料庫做題',st:'抽樣分配到複迴歸',en:'托福練習＋單字'},
-tpl:[[1,2,'ds',3],[3,2,'ds',3],[0,2,'cs',2],[5,0,'cs',2],[2,2,'en',2],[6,1,'en',1],[4,2,'st',2]]},
+tpl:[[1,2,'ds',3,'資結課'],[3,2,'ds',3,'資結課'],[0,2,'cs',2],[5,0,'cs',2],[2,2,'en',2],[6,1,'en',1],[4,2,'st',2]]},
 {n:'暑期強化',w:12,hrs:30,d:'演算法與手寫程式、MIS 第一輪、考托福',r:{cs:25,ds:35,st:10,mis:20,en:10},u:{
 cs:'資安、軟工、AI、雲端與新興科技',ds:'圖、最短路徑、貪婪、分治、動態規劃、手寫程式題',st:'估計、檢定、迴歸題目',mis:'資訊系統與組織、競爭策略、ERP/SCM/CRM、電子商務',en:'托福模考與正式考試'}},
 {n:'題庫衝刺',w:11,hrs:20,d:'全科第二輪、大量刷題，MIS 加重並練申論',r:{cs:25,ds:25,st:10,mis:30,en:10},u:{
@@ -228,6 +228,7 @@ const COURSES=[
 {id:'tr',n:'托福閱讀',k:'en',total:8,u:'堂',from:'2027-01-01',to:'2027-02-21'},
 {id:'tw',n:'托福寫作',k:'en',total:8,u:'堂',from:'2027-01-01',to:'2027-02-21'},
 {id:'hcs',n:'計概（洪逸）',k:'cs',total:28,u:'次',from:'2027-01-01',to:'2027-02-21',m:7586,pre:5},
+{id:'net',n:'網路（黃能富）',k:'cs',total:97,u:'部',from:'2027-01-01',to:'2027-02-21'},
 {id:'hds',n:'資結（洪逸）',k:'ds',total:26,u:'次',from:'2027-02-22',to:'2027-05-23',m:6804}];
 const WEEKS=[];P.forEach((p,pi)=>{for(let i=0;i<p.w;i++)WEEKS.push(pi)});
 
@@ -262,7 +263,7 @@ function clean(o){
   for(const c of COURSES){const v=+((o.course||{})[c.id]);if(c.id in (o.course||{})&&Number.isInteger(v)&&v>=0&&v<=c.total)s.course[c.id]=v}
   for(const [k,v] of Object.entries(o.weekTarget&&typeof o.weekTarget==='object'?o.weekTarget:{}))if(ISO.test(k)&&Number.isFinite(+v)&&+v>=0&&+v<=80)s.weekTarget[k]=+v;
   for(const [k,w] of Object.entries(o.weeks||{}))if(ISO.test(k)&&w)s.weeks[k]={blocked:cleanMap(w.blocked)};
-  s.plans=o.plans.filter(p=>p&&ISO.test(p.date)&&S[p.k]&&h(p.h)).map(p=>{const x={id:String(p.id).replace(/\W/g,'')||uid(),date:p.date,k:p.k,h:h(p.h)};if([0,1,2].includes(p.s))x.s=p.s;if(p.done)x.done=true;return x});
+  s.plans=o.plans.filter(p=>p&&ISO.test(p.date)&&S[p.k]&&h(p.h)).map(p=>{const x={id:String(p.id).replace(/\W/g,'')||uid(),date:p.date,k:p.k,h:h(p.h)};if([0,1,2].includes(p.s))x.s=p.s;if(p.done)x.done=true;if(p.t)x.t=String(p.t).slice(0,20);return x});
   const obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{};
   for(const [d,t] of Object.entries(obj(o.track))){if(!ISO.test(d))continue;const m={};for(const [i,k] of Object.entries(obj(t)))if(/^\d+$/.test(i)&&+i<144&&S[k])m[+i]=k;if(Object.keys(m).length)s.track[d]=m}
   for(const [d,n] of Object.entries(obj(o.notes))){if(!ISO.test(d))continue;const m={};for(const [k,v] of Object.entries(obj(n)))if(S[k]&&v)m[k]=String(v).slice(0,200);s.notes[d]=m}
@@ -345,7 +346,7 @@ function renderCal(){
     dates.forEach((d,j)=>{const c=j+'-'+s,lbl=`${md(pd(d))} 週${WD[j]} ${SL[s]}`;
       if(c in bm){h+=`<button class="slot off" data-c="${c}" aria-label="${lbl} 不可用">${bm[c]?`<span class="r">${esc(bm[c])}</span>`:''}</button>`;return}
       const ps=state.plans.filter(p=>p.date===d&&p.s===s),used=sum(ps,p=>p.h),left=state.slotHours-used;
-      h+=`<button class="slot" data-c="${c}" aria-label="${lbl}">${ps.map(p=>`<span class="pb ${p.k}">${SHORT[p.k]} ${hr(p.h)}</span>`).join('')}${ps.length&&left>0?`<span class="left">剩 ${hr(left)}</span>`:''}</button>`})}
+      h+=`<button class="slot" data-c="${c}" aria-label="${lbl}">${ps.map(p=>`<span class="pb ${p.k}">${esc(p.t||SHORT[p.k])} ${hr(p.h)}</span>`).join('')}${ps.length&&left>0?`<span class="left">剩 ${hr(left)}</span>`:''}</button>`})}
   $('cal').innerHTML=h;
   const c=capacity();
   $('cap').innerHTML=`本週可讀上限：<b>${hr(c.lim)}</b>（已扣除 ${hr(c.bh)} 不可用時間）<span class="mute">　方格可用 ${hr(c.avail)} / ${hr(c.tot)}</span>`;
@@ -367,7 +368,7 @@ function renderWeek(){
   $('week').innerHTML=dates.map((d,j)=>{
     const pl=state.plans.filter(x=>x.date===d).sort((a,b)=>(a.s??9)-(b.s??9)),lg=LOGS.filter(x=>x.date===d),got=k=>sum(lg.filter(x=>x.k===k),x=>x.h);
     return `<div class="day${d===tdy?' today':''}"><div class="dh"><button class="link" data-day="${d}" title="打開每日計畫表">週${WD[j]} ${md(pd(d))} ›</button><span class="mute">${lg.length?'已讀 '+hr(sum(lg,x=>x.h)):''}</span></div>
-    ${pl.length?`<div class="chips">${pl.map(x=>`<span class="chip ${x.k}${x.done?' ok':''}"><input type="checkbox" data-pdone="${x.id}" ${x.done?'checked':''} aria-label="標記完成" style="margin:0 4px 0 -4px;accent-color:var(--ink)"><button class="use" data-use="${x.id}" title="帶入表單"><span class="dot"></span>${x.s!==undefined?SLS[x.s]+' · ':''}${SHORT[x.k]} ${hr(x.h)}</button><button data-dp="${x.id}" aria-label="刪除計畫">×</button></span>`).join('')}</div>`:''}
+    ${pl.length?`<div class="chips">${pl.map(x=>`<span class="chip ${x.k}${x.done?' ok':''}"><input type="checkbox" data-pdone="${x.id}" ${x.done?'checked':''} aria-label="標記完成" style="margin:0 4px 0 -4px;accent-color:var(--ink)"><button class="use" data-use="${x.id}" title="帶入表單"><span class="dot"></span>${x.s!==undefined?SLS[x.s]+' · ':''}${esc(x.t||SHORT[x.k])} ${hr(x.h)}</button><button data-dp="${x.id}" aria-label="刪除計畫">×</button></span>`).join('')}</div>`:''}
     ${lg.map(x=>`<div class="log ${x.k}"><span class="dot"></span><span>${S[x.k]} ${x.tl?'⏱ '+hm(x.h):hr(x.h)}</span><span class="note">${esc(x.note)}</span><button data-dtl="${x.date}|${x.k}" aria-label="清除這天的${S[x.k]}時間軸">清除</button></div>`).join('')}
     ${!pl.length&&!lg.length?'<span class="mute">—</span>':''}</div>`}).join('');
 }
@@ -401,7 +402,7 @@ function renderDay(){
   const pl=state.plans.filter(p=>p.date===dd).sort((a,b)=>(a.s??9)-(b.s??9)),LG=allLogs().filter(l=>l.date===dd),got=k=>sum(LG.filter(l=>l.k===k),l=>l.h);
   const planH=k=>sum(pl.filter(p=>p.k===k),p=>p.h);
   const todos=state.todos[dd]||[];
-  $('todos').innerHTML=pl.map(p=>`<label class="todo ${p.k}${p.done?' done':''}"><input type="checkbox" data-pd="${p.id}" ${p.done?'checked':''}><span><span class="dot"></span>${p.s!==undefined?SL[p.s]+' · ':''}${S[p.k]} ${hr(p.h)}</span><span class="mute" style="margin-left:auto">已讀 ${hm(got(p.k))}</span></label>`).join('')
+  $('todos').innerHTML=pl.map(p=>`<label class="todo ${p.k}${p.done?' done':''}"><input type="checkbox" data-pd="${p.id}" ${p.done?'checked':''}><span><span class="dot"></span>${p.s!==undefined?SL[p.s]+' · ':''}${S[p.k]}${p.t?' · '+esc(p.t):''} ${hr(p.h)}</span><span class="mute" style="margin-left:auto">已讀 ${hm(got(p.k))}</span></label>`).join('')
     +todos.map(t=>`<label class="todo${t.done?' done':''}"><input type="checkbox" data-td="${t.id}" ${t.done?'checked':''}><span>${esc(t.t)}</span><button type="button" data-tdx="${t.id}" aria-label="刪除待辦">×</button></label>`).join('')
     ||'<div class="mute">還沒有待辦。在「本週」排的計畫會自動出現在這裡。</div>';
   const ks=Object.keys(S).filter(k=>planH(k)||got(k)||(state.notes[dd]||{})[k]);
@@ -461,7 +462,7 @@ function openSlot(c){
   }else{
     const ps=state.plans.filter(p=>p.date===date&&p.s===s),left=Math.max(0,state.slotHours-sum(ps,p=>p.h));
     D.innerHTML=`${title}<div class="mute">這格 ${hr(state.slotHours)}，還可排 ${hr(left)}</div>
-    ${ps.length?`<div style="margin-top:8px">${ps.map(p=>`<div class="row ${p.k}" style="justify-content:space-between"><span><span class="dot"></span>${S[p.k]} ${hr(p.h)}</span><button class="link" data-del="${p.id}">移除</button></div>`).join('')}</div>`:''}
+    ${ps.length?`<div style="margin-top:8px">${ps.map(p=>`<div class="row ${p.k}" style="justify-content:space-between"><span><span class="dot"></span>${S[p.k]}${p.t?' · '+esc(p.t):''} ${hr(p.h)}</span><button class="link" data-del="${p.id}">移除</button></div>`).join('')}</div>`:''}
     ${left>0?`<div class="sub">${Object.keys(S).map((k,i)=>`<button class="${k}${i===0?' on':''}" data-k="${k}"><span class="dot"></span>${SHORT[k]}</button>`).join('')}</div>
     <div class="row"><label class="mute">時數 <input id="ph" type="number" min="0.5" max="${left}" step="0.5" value="${left}" style="width:70px"></label><button class="pri" data-a="plan">排入這格</button></div>`:''}
     <hr><div class="mute">或標記為不可用</div>
@@ -502,12 +503,13 @@ $('applyTpl').onclick=()=>{const n=Object.keys(state.template).length;if(!n)retu
 function applySuggest(){const p=P[WEEKS[planIndex()]];if(wk<add(START,-6)||!p.tpl)return null;
   const dates=weekDates(),bm=blockedMap(),busy=(d,sl)=>(d+'-'+sl) in bm||dates[d]<STUDY_FROM||state.plans.some(x=>x.date===dates[d]&&x.s===sl);
   let n=0,moved=0,lost=0;const left=[];
-  for(const [d,sl,k,h] of p.tpl){if(dates[d]<STUDY_FROM)continue;
-    if(busy(d,sl)){left.push([k,h]);continue}
-    state.plans.push({id:uid(),date:dates[d],k,h:Math.min(h,state.slotHours),s:sl});n++}
+  const mk=(date,k,h,sl,t)=>{const x={id:uid(),date,k,h:Math.min(h,state.slotHours),s:sl};if(t)x.t=t;state.plans.push(x)};
+  for(const [d,sl,k,h,t] of p.tpl){if(dates[d]<STUDY_FROM)continue;
+    if(busy(d,sl)){left.push([k,h,t]);continue}
+    mk(dates[d],k,h,sl,t);n++}
   const free=[];for(const sl of [0,1,2])for(let d=0;d<7;d++)free.push([d,sl]);
-  for(const [k,h] of left){const f=free.find(([d,sl])=>!busy(d,sl));if(!f){lost++;continue}
-    state.plans.push({id:uid(),date:dates[f[0]],k,h:Math.min(h,state.slotHours),s:f[1]});n++;moved++}
+  for(const [k,h,t] of left){const f=free.find(([d,sl])=>!busy(d,sl));if(!f){lost++;continue}
+    mk(dates[f[0]],k,h,f[1],t);n++;moved++}
   state.autoFilled[iso(wk)]=true;return {n,moved,lost}}
 function autoSuggest(){const k=iso(wk);if(state.autoFilled[k]||wk<add(START,-6))return;const dates=weekDates();
   if(state.plans.some(p=>dates.includes(p.date))){state.autoFilled[k]=true;save();return}
