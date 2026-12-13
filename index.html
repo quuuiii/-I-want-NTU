@@ -208,8 +208,8 @@ const S={cs:'計算機概論',ds:'資料結構／演算法',mis:'MIS 資訊管�
 const SHORT={cs:'計概',ds:'資結',mis:'MIS',en:'英文',st:'統計'};
 const REASONS=['學校必修課','家教','社團','打工','休息'];
 const P=[
-{n:'寒假：上完托福與計概課程',w:8,hrs:25,d:'每次 3 小時、1.5 倍速，每週約 4 次計概、3 次托福，剩下時間給統計與單字',r:{cs:48,en:36,st:16},u:{
-cs:'洪逸計概課程，約 29 次 × 3 小時',en:'托福聽說讀寫課程，各 8 堂',st:'敘述統計、機率'},
+{n:'寒假：上完托福與計概課程',w:8,hrs:25,d:'每次 3 小時、1.5 倍速，每週約 4 次計概、3 次托福，計概約 2 月初上完，剩下時間給統計與單字',r:{cs:48,en:36,st:16},u:{
+cs:'洪逸計概課程，已上約 15 小時，剩約 23 次 × 3 小時',en:'托福聽說讀寫課程，各 8 堂',st:'敘述統計、機率'},
 tpl:[[0,0,'cs',3],[0,1,'en',3],[1,0,'cs',3],[1,2,'st',2],[2,0,'cs',3],[2,1,'en',3],[3,0,'cs',3],[4,1,'en',3],[4,2,'st',2]]},
 {n:'下學期：資結課程＋計概複習',w:16,hrs:15,d:'每週 2 次資結課，約 5 月底上完；其餘時間計概做題、統計、托福練習',r:{ds:40,cs:27,en:20,st:13},u:{
 ds:'洪逸資結課程，約 26 次 × 3 小時',cs:'作業系統、網路、資料庫做題',st:'抽樣分配到複迴歸',en:'托福練習＋單字'},
@@ -227,7 +227,7 @@ const COURSES=[
 {id:'ts',n:'托福口說',k:'en',total:8,u:'堂',from:'2027-01-01',to:'2027-02-21'},
 {id:'tr',n:'托福閱讀',k:'en',total:8,u:'堂',from:'2027-01-01',to:'2027-02-21'},
 {id:'tw',n:'托福寫作',k:'en',total:8,u:'堂',from:'2027-01-01',to:'2027-02-21'},
-{id:'hcs',n:'計概（洪逸）',k:'cs',total:29,u:'次',from:'2027-01-01',to:'2027-02-21',m:7586},
+{id:'hcs',n:'計概（洪逸）',k:'cs',total:28,u:'次',from:'2027-01-01',to:'2027-02-21',m:7586,pre:5},
 {id:'hds',n:'資結（洪逸）',k:'ds',total:26,u:'次',from:'2027-02-22',to:'2027-05-23',m:6804}];
 const WEEKS=[];P.forEach((p,pi)=>{for(let i=0;i<p.w;i++)WEEKS.push(pi)});
 
@@ -257,7 +257,7 @@ function clean(o){
   if(Number.isFinite(+o.slotHours)&&+o.slotHours>=1&&+o.slotHours<=6)s.slotHours=half(+o.slotHours);
   if(['ratio','min'].includes(o.basis))s.basis=o.basis;
   s.template=cleanMap(o.template);
-  for(const c of COURSES){const v=+((o.course||{})[c.id]);if(Number.isInteger(v)&&v>0&&v<=c.total)s.course[c.id]=v}
+  for(const c of COURSES){const v=+((o.course||{})[c.id]);if(c.id in (o.course||{})&&Number.isInteger(v)&&v>=0&&v<=c.total)s.course[c.id]=v}
   for(const [k,v] of Object.entries(o.weekTarget&&typeof o.weekTarget==='object'?o.weekTarget:{}))if(ISO.test(k)&&Number.isFinite(+v)&&+v>=0&&+v<=80)s.weekTarget[k]=+v;
   for(const [k,w] of Object.entries(o.weeks||{}))if(ISO.test(k)&&w)s.weeks[k]={blocked:cleanMap(w.blocked)};
   s.plans=o.plans.filter(p=>p&&ISO.test(p.date)&&S[p.k]&&h(p.h)).map(p=>{const x={id:String(p.id).replace(/\W/g,'')||uid(),date:p.date,k:p.k,h:h(p.h)};if([0,1,2].includes(p.s))x.s=p.s;if(p.done)x.done=true;return x});
@@ -380,11 +380,11 @@ const INFO={
 '課程資源':`<ul><li>計概：大碩數位課程｜${a(NET,'網路')}｜${a(DBL,'資料庫')}</li><li>資結：大碩數位課程；演算法：雲端課程</li><li>MIS：資管導論現場課</li><li>英文：托福雲端課程（聽說讀寫）</li><li>統計：${a(STAT,'統計課程影片')}</li></ul>`};
 function renderInfo(){$('info').innerHTML=Object.entries(INFO).map(([n,h])=>`<details><summary><b style="font-weight:500">${n}</b></summary><div>${h}</div></details>`).join('')}
 function renderCourses(){const t=today();
-  $('courses').innerHTML=COURSES.map(c=>{const n=state.course[c.id]||0,a=pd(c.from),b=pd(c.to),f=Math.max(0,Math.min(1,(t-a)/(b-a+DAY))),due=Math.ceil(f*c.total);
+  $('courses').innerHTML=COURSES.map(c=>{const n=state.course[c.id]??c.pre??0,a=pd(c.from),b=pd(c.to),f=Math.max(0,Math.min(1,(t-a)/(b-a+DAY))),p0=c.pre||0,due=t<a?p0:Math.ceil(p0+f*(c.total-p0));
     return `<div class="course ${c.k}"><div><span class="dot"></span>${c.n}<div class="mute">${n}/${c.total} ${c.u}${c.m?` · 約 ${Math.round(c.m/60/1.5)}h`:''}</div></div><div><div class="dots">${Array.from({length:c.total},(_,i)=>`<button data-c="${c.id}" data-i="${i}" class="${i<n?'on':i<due?'due':''}" aria-label="${c.n} 第 ${i+1} ${c.u}"></button>`).join('')}</div>
     <div class="mute" style="margin-top:4px">${md(a)} – ${md(b)}　${t<a?'還沒開始':n>=c.total?'已上完':n>=due?'進度超前或剛好':`照進度應該上到第 ${due} ${c.u}`}</div></div></div>`}).join('')}
-$('courses').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=b.dataset.c,i=+b.dataset.i,n=state.course[c]||0,v=n===i+1?i:i+1;
-  if(v)state.course[c]=v;else delete state.course[c];save();renderCourses()};
+$('courses').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=b.dataset.c,i=+b.dataset.i,C=COURSES.find(x=>x.id===c),n=state.course[c]??C.pre??0,v=n===i+1?i:i+1;
+  state.course[c]=v;save();renderCourses()};
 function render(){renderTabs();renderTop();renderCourses();renderWeek();renderDay()}
 
 /* ---------- 每日計畫表 ---------- */
