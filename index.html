@@ -146,7 +146,7 @@ textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:8
 
 <div class="between" style="margin-top:18px">
   <span class="mute">點格子：排科目，或標記為不可用</span>
-  <div class="row"><button id="saveTpl">儲存為每週固定範本</button><button id="applyTpl">套用固定範本</button><button id="applySug" class="pri">套用建議排程</button></div>
+  <div class="row"><button id="saveTpl">儲存為每週固定範本</button><button id="applyTpl">套用固定範本</button><button id="applySug" class="pri">套用建議排程</button><button id="clearPlans">清空本週計畫</button></div>
 </div>
 <div class="calwrap"><div class="cal" id="cal"></div></div>
 <div class="capline" id="cap"></div>
@@ -246,7 +246,7 @@ const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
 const ISO=/^\d{4}-\d{2}-\d{2}$/,CELL=/^[0-6]-[0-2]$/;
 
 /* ---------- 資料 ---------- */
-const blank=()=>({v:3,exam:'2028-02-01',target:15,plans:[],logs:[],slotHours:3,basis:'ratio',template:{},weeks:{},weekTarget:{},course:{},track:{},notes:{},todos:{},dayNote:{}});
+const blank=()=>({v:3,exam:'2028-02-01',target:15,plans:[],logs:[],slotHours:3,basis:'ratio',template:{},weeks:{},weekTarget:{},course:{},autoFilled:{},seeded:[],track:{},notes:{},todos:{},dayNote:{}});
 function cleanMap(m){const o={};if(m&&typeof m==='object')for(const [c,r] of Object.entries(m))if(CELL.test(c))o[c]=String(r??'').slice(0,30);return o}
 function clean(o){
   if(o&&o.v===2)return fromV2(o);
@@ -257,6 +257,8 @@ function clean(o){
   if(Number.isFinite(+o.slotHours)&&+o.slotHours>=1&&+o.slotHours<=6)s.slotHours=half(+o.slotHours);
   if(['ratio','min'].includes(o.basis))s.basis=o.basis;
   s.template=cleanMap(o.template);
+  for(const k of Object.keys(o.autoFilled&&typeof o.autoFilled==='object'?o.autoFilled:{}))if(ISO.test(k))s.autoFilled[k]=true;
+  if(Array.isArray(o.seeded))s.seeded=o.seeded.filter(x=>typeof x==='string').slice(0,20);
   for(const c of COURSES){const v=+((o.course||{})[c.id]);if(c.id in (o.course||{})&&Number.isInteger(v)&&v>=0&&v<=c.total)s.course[c.id]=v}
   for(const [k,v] of Object.entries(o.weekTarget&&typeof o.weekTarget==='object'?o.weekTarget:{}))if(ISO.test(k)&&Number.isFinite(+v)&&+v>=0&&+v<=80)s.weekTarget[k]=+v;
   for(const [k,w] of Object.entries(o.weeks||{}))if(ISO.test(k)&&w)s.weeks[k]={blocked:cleanMap(w.blocked)};
@@ -285,6 +287,10 @@ try{const raw=localStorage.getItem(KEY);
     if(v2){state=fromV2(JSON.parse(v2));save()}
     else{const old=JSON.parse(localStorage.getItem('implan-v1'));if(old&&ISO.test(old.exam))state.exam=old.exam}}
 }catch(e){storageOK=false}
+const SEEDS={'yilan-2027':{'2027-01-04':['1-0','1-1','1-2','2-0','2-1','2-2','3-0','3-1','3-2'],reason:'宜蘭'}};
+for(const [id,sd] of Object.entries(SEEDS)){if(state.seeded.includes(id))continue;
+  for(const [w,cells] of Object.entries(sd)){if(w==='reason')continue;const b=(state.weeks[w]||(state.weeks[w]={blocked:{}})).blocked;cells.forEach(c=>{if(!(c in b))b[c]=sd.reason})}
+  state.seeded.push(id);try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
 if(state.logs.length){migrateLogs(state);try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));storageOK=true}catch(e){storageOK=false;toast('瀏覽器無法儲存，請先匯出備份')}}
 
@@ -493,12 +499,23 @@ $('saveTpl').onclick=()=>{const m=blockedMap(),n=Object.keys(m).length;
   clearArmed=false;snap();state.template={...m};save();toast(`已儲存固定範本（${n} 格）`,true)};
 $('applyTpl').onclick=()=>{const n=Object.keys(state.template).length;if(!n)return toast('還沒有儲存固定範本');
   snap();const moved=setBlockedMap({...blockedMap(),...state.template});save();render();toast(`已套用範本（${n} 格）${moved?'，部分計畫移到當天未分時段':''}`,true)};
-$('applySug').onclick=()=>{const p=P[WEEKS[planIndex()]];if(wk<add(START,-6)||!p.tpl)return toast('這個階段沒有建議排程，可以自己點格子排');
-  snap();const dates=weekDates(),bm=blockedMap();let n=0,skip=0;
-  for(const [d,sl,k,h] of p.tpl){const date=dates[d];if(date<STUDY_FROM)continue;
-    if((d+'-'+sl) in bm||state.plans.some(x=>x.date===date&&x.s===sl)){skip++;continue}
-    state.plans.push({id:uid(),date,k,h:Math.min(h,state.slotHours),s:sl});n++}
-  save();render();toast(n?`已排入 ${n} 格${skip?`，${skip} 格因為不可用或已有安排跳過`:''}`:'沒有可排的空格',n>0)};
+function applySuggest(){const p=P[WEEKS[planIndex()]];if(wk<add(START,-6)||!p.tpl)return null;
+  const dates=weekDates(),bm=blockedMap(),busy=(d,sl)=>(d+'-'+sl) in bm||dates[d]<STUDY_FROM||state.plans.some(x=>x.date===dates[d]&&x.s===sl);
+  let n=0,moved=0,lost=0;const left=[];
+  for(const [d,sl,k,h] of p.tpl){if(dates[d]<STUDY_FROM)continue;
+    if(busy(d,sl)){left.push([k,h]);continue}
+    state.plans.push({id:uid(),date:dates[d],k,h:Math.min(h,state.slotHours),s:sl});n++}
+  const free=[];for(const sl of [0,1,2])for(let d=0;d<7;d++)free.push([d,sl]);
+  for(const [k,h] of left){const f=free.find(([d,sl])=>!busy(d,sl));if(!f){lost++;continue}
+    state.plans.push({id:uid(),date:dates[f[0]],k,h:Math.min(h,state.slotHours),s:f[1]});n++;moved++}
+  state.autoFilled[iso(wk)]=true;return {n,moved,lost}}
+function autoSuggest(){const k=iso(wk);if(state.autoFilled[k]||wk<add(START,-6))return;const dates=weekDates();
+  if(state.plans.some(p=>dates.includes(p.date))){state.autoFilled[k]=true;save();return}
+  const r=applySuggest();if(r){save();if(r.n)toast(`已自動帶入這週的建議排程（${r.n} 格${r.moved?`，${r.moved} 格因為不可用改排到其他空檔`:''}）`)}}
+$('applySug').onclick=()=>{snap();const r=applySuggest();if(!r)return toast('這個階段沒有建議排程，可以自己點格子排');
+  save();render();toast(r.n?`已排入 ${r.n} 格${r.moved?`，其中 ${r.moved} 格改排到其他空檔`:''}${r.lost?`，${r.lost} 格排不下`:''}`:'沒有可排的空格',r.n>0)};
+$('clearPlans').onclick=()=>{const dates=weekDates();if(!state.plans.some(p=>dates.includes(p.date)))return toast('這週沒有計畫');
+  snap();state.plans=state.plans.filter(p=>!dates.includes(p.date));save();render();toast('已清空這週的計畫',true)};
 $('slotH').onchange=e=>{state.slotHours=Math.max(1,Math.min(6,half(+e.target.value)||3));save();render()};
 $('basis').onchange=e=>{state.basis=e.target.value;save();render()};
 
@@ -520,7 +537,7 @@ $('week').onclick=ev=>{const t=ev.target.closest('button');if(!t)return;
   if(t.dataset.dp){state.plans=state.plans.filter(x=>x.id!==t.dataset.dp);save();render();toast('已刪除計畫',true)}
   if(t.dataset.dtl){const [date,k]=t.dataset.dtl.split('|'),tr=state.track[date]||{};for(const i in tr)if(tr[i]===k)delete tr[i];if(!Object.keys(tr).length)delete state.track[date];save();render();toast('已清除這天的 '+S[k]+' 時間軸',true)}};
 $('week').onchange=ev=>{const c=ev.target;if(!c.dataset.pdone)return;const p=state.plans.find(x=>x.id===c.dataset.pdone);if(!p)return;if(c.checked)p.done=true;else delete p.done;save();render()};
-const go=d=>{wk=d;renderWeek()};
+const go=d=>{wk=d;autoSuggest();renderWeek()};
 $('prevW').onclick=()=>go(add(wk,-7));$('nextW').onclick=()=>go(add(wk,7));$('thisW').onclick=()=>go(monday(today()));
 $('exam').onchange=e=>{if(e.target.value){state.exam=e.target.value;save();renderTop()}};
 $('target').onchange=e=>{const v=Math.max(0,Math.min(80,half(+e.target.value)||0)),k=iso(wk);if(v===defTarget(wk))delete state.weekTarget[k];else state.weekTarget[k]=v;save();render()};
@@ -532,7 +549,7 @@ $('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;
   catch(err){toast('匯入失敗：這不是本網站匯出的備份檔')}
   e.target.value=''};
 
-renderPhases();renderInfo();render();
+autoSuggest();renderPhases();renderInfo();render();
 if(!storageOK)toast('瀏覽器目前無法儲存資料，請記得匯出備份');
 </script>
 </body>
