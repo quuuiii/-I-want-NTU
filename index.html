@@ -194,6 +194,7 @@ textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:8
 </section>
 
 <footer class="between">
+  <div class="row" style="width:100%;justify-content:space-between;margin-bottom:14px"><span class="mute" id="syncTxt">登入後，手機和 iPad 會自動同步</span><span class="row"><button class="link" id="loginBtn" hidden>用 Google 登入同步</button><button class="link" id="logoutBtn" hidden>登出</button></span></div>
   <span></span>
   <div class="row"><button class="link" id="export">匯出備份</button><button class="link" id="importBtn">匯入還原</button><input type="file" id="importFile" accept=".json,application/json" hidden></div>
 </footer>
@@ -251,13 +252,14 @@ const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
 const ISO=/^\d{4}-\d{2}-\d{2}$/,CELL=/^[0-6]-[0-2]$/;
 
 /* ---------- 資料 ---------- */
-const blank=()=>({v:3,exam:'2028-02-01',target:15,plans:[],logs:[],slotHours:3,basis:'ratio',template:{},weeks:{},weekTarget:{},course:{},autoFilled:{},seeded:[],track:{},notes:{},todos:{},dayNote:{}});
+const blank=()=>({v:3,updatedAt:0,exam:'2028-02-01',target:15,plans:[],logs:[],slotHours:3,basis:'ratio',template:{},weeks:{},weekTarget:{},course:{},autoFilled:{},seeded:[],track:{},notes:{},todos:{},dayNote:{}});
 function cleanMap(m){const o={};if(m&&typeof m==='object')for(const [c,r] of Object.entries(m))if(CELL.test(c))o[c]=String(r??'').slice(0,30);return o}
 function clean(o){
   if(o&&o.v===2)return fromV2(o);
   if(!o||o.v!==3||!Array.isArray(o.plans)||!Array.isArray(o.logs))throw new Error('格式不符');
   const s=blank(),h=v=>Number.isFinite(+v)&&+v>0&&+v<=15?half(+v):0;
   if(ISO.test(o.exam))s.exam=o.exam;
+  if(Number.isFinite(+o.updatedAt))s.updatedAt=+o.updatedAt;
   if(Number.isFinite(+o.target)&&+o.target>=1&&+o.target<=80)s.target=+o.target;
   if(Number.isFinite(+o.slotHours)&&+o.slotHours>=1&&+o.slotHours<=6)s.slotHours=half(+o.slotHours);
   if(['ratio','min'].includes(o.basis))s.basis=o.basis;
@@ -300,7 +302,7 @@ if(!state.seeded.includes('winter-v2')){for(let n=0;n<8;n++){const w=add(START,7
     state.plans=state.plans.filter(p=>!(ds.includes(p.date)&&p.s!==undefined&&p.t&&!p.done));delete state.autoFilled[iso(w)]}
   state.seeded.push('winter-v2');try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
 if(state.logs.length){migrateLogs(state);try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(state));storageOK=true}catch(e){storageOK=false;toast('瀏覽器無法儲存，請先匯出備份')}}
+function save(){state.updatedAt=Date.now();if(window.cloudPush)window.cloudPush();try{localStorage.setItem(KEY,JSON.stringify(state));storageOK=true}catch(e){storageOK=false;toast('瀏覽器無法儲存，請先匯出備份')}}
 
 let wk=monday(today()),tab='week',dd=iso(today()),brush='cs';
 const hm=h=>{const m=Math.round(h*60),H=Math.floor(m/60),M=m%60;return H&&M?`${H}h${M}m`:H?`${H}h`:`${M}m`};
@@ -562,6 +564,45 @@ $('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;
   try{const next=clean(JSON.parse(await f.text()));migrateLogs(next);snap();state=next;save();render();toast('已還原備份',true)}
   catch(err){toast('匯入失敗：這不是本網站匯出的備份檔')}
   e.target.value=''};
+
+/* ---------- 雲端同步（Firebase） ---------- */
+const FIREBASE_CONFIG=null; // 填入 Firebase 網頁應用程式設定後即可啟用
+(function(){
+  if(!FIREBASE_CONFIG){$('syncTxt').textContent='雲端同步尚未設定';return}
+  const V='13.4.0',U=m=>`https://www.gstatic.com/firebasejs/${V}/firebase-${m}.js`;
+  Promise.all([import(U('app')),import(U('auth')),import(U('firestore'))]).then(([A,Au,F])=>{
+    const app=A.initializeApp(FIREBASE_CONFIG),auth=Au.getAuth(app),db=F.getFirestore(app);
+    let ref=null,unsub=null,timer=null,applying=false;
+    const txt=t=>$('syncTxt').textContent=t;
+    const push=()=>{if(!ref||applying)return;clearTimeout(timer);txt('同步中…');
+      timer=setTimeout(()=>F.setDoc(ref,{data:JSON.stringify(state),updatedAt:state.updatedAt}).then(()=>txt('已同步 · '+(auth.currentUser?.email||''))).catch(e=>txt('同步失敗：'+e.code)),1200)};
+    window.cloudPush=push;
+    const apply=json=>{try{const next=clean(JSON.parse(json));applying=true;state=next;try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}
+      applying=false;render();renderPhases()}catch(e){applying=false;txt('雲端資料格式錯誤')}};
+    $('loginBtn').hidden=false;
+    $('loginBtn').onclick=()=>Au.signInWithPopup(auth,new Au.GoogleAuthProvider()).catch(e=>toast('登入失敗：'+e.code));
+    $('logoutBtn').onclick=()=>Au.signOut(auth);
+    Au.onAuthStateChanged(auth,u=>{
+      if(unsub){unsub();unsub=null}
+      $('loginBtn').hidden=!!u;$('logoutBtn').hidden=!u;
+      if(!u){ref=null;txt('登入後，手機和 iPad 會自動同步');return}
+      ref=F.doc(db,'users',u.uid);txt('連線中…');
+      F.getDoc(ref).then(snap=>{
+        const r=snap.exists()?snap.data():null;
+        const first=localStorage.getItem('gs117-uid')!==u.uid,mine=st=>Object.keys(st.track).length+Object.keys(st.notes).length+Object.keys(st.todos).length+Object.keys(st.course).length+st.plans.filter(p=>!p.t||p.done).length;
+        let useRemote=false;
+        if(r){if(!first)useRemote=r.updatedAt>state.updatedAt;
+          else if(!mine(state))useRemote=true;
+          else{let rs=null;try{rs=clean(JSON.parse(r.data))}catch(e){}
+            useRemote=rs&&mine(rs)?confirm('雲端和這台裝置都有讀書資料。\n按「確定」用雲端資料取代這台裝置；\n按「取消」用這台裝置的資料覆蓋雲端。'):!rs?false:false}}
+        try{localStorage.setItem('gs117-uid',u.uid)}catch(e){}
+        if(useRemote){apply(r.data);toast('已載入雲端上的資料')}else push();
+        unsub=F.onSnapshot(ref,sn=>{if(sn.metadata.hasPendingWrites||!sn.exists())return;const d=sn.data();
+          if(d.updatedAt>state.updatedAt){apply(d.data);txt('已同步 · '+u.email)}else txt('已同步 · '+u.email)});
+      }).catch(e=>txt('同步失敗：'+e.code));
+    });
+  }).catch(()=>$('syncTxt').textContent='無法載入同步功能（請檢查網路）');
+})();
 
 autoSuggest();renderPhases();renderInfo();render();
 if(!storageOK)toast('瀏覽器目前無法儲存資料，請記得匯出備份');
