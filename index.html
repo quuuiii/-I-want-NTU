@@ -294,10 +294,14 @@ try{const raw=localStorage.getItem(KEY);
     if(v2){state=fromV2(JSON.parse(v2));save()}
     else{const old=JSON.parse(localStorage.getItem('implan-v1'));if(old&&ISO.test(old.exam))state.exam=old.exam}}
 }catch(e){storageOK=false}
-const SEEDS={'yilan-2027':{'2027-01-04':['1-0','1-1','1-2','2-0','2-1','2-2','3-0','3-1','3-2'],reason:'宜蘭'}};
-for(const [id,sd] of Object.entries(SEEDS)){if(state.seeded.includes(id))continue;
-  for(const [w,cells] of Object.entries(sd)){if(w==='reason')continue;const b=(state.weeks[w]||(state.weeks[w]={blocked:{}})).blocked;cells.forEach(c=>{if(!(c in b))b[c]=sd.reason})}
-  state.seeded.push(id);try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+const TRIP=['1-0','1-1','1-2','2-0','2-1','2-2','3-0','3-1','3-2'];
+const SEEDS={'yilan-2027':{'2027-01-04':TRIP,reason:'宜蘭'},'tainan-2026':{'2026-12-28':TRIP,reason:'台南'}};
+function runSeeds(st){let ch=false;
+  for(const [id,sd] of Object.entries(SEEDS)){if(st.seeded.includes(id))continue;
+    for(const [w,cells] of Object.entries(sd)){if(w==='reason')continue;const b=(st.weeks[w]||(st.weeks[w]={blocked:{}})).blocked;cells.forEach(c=>{if(!(c in b))b[c]=sd.reason})}
+    st.seeded.push(id);ch=true}
+  return ch}
+if(runSeeds(state))try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}
 if(!state.seeded.includes('winter-v2')){for(let n=0;n<8;n++){const w=add(START,7*n),ds=Array.from({length:7},(_,i)=>iso(add(w,i)));
     state.plans=state.plans.filter(p=>!(ds.includes(p.date)&&p.s!==undefined&&p.t&&!p.done));delete state.autoFilled[iso(w)]}
   state.seeded.push('winter-v2');try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
@@ -577,8 +581,8 @@ const FIREBASE_CONFIG={apiKey:"AIzaSyARuwpZIDymZ0hYorc_J7fA5lyp3CwcXp8",authDoma
     const push=()=>{if(!ref||applying)return;clearTimeout(timer);txt('同步中…');
       timer=setTimeout(()=>F.setDoc(ref,{data:JSON.stringify(state),updatedAt:state.updatedAt}).then(()=>txt('已同步 · '+(auth.currentUser?.email||''))).catch(e=>txt('同步失敗：'+e.code)),1200)};
     window.cloudPush=push;
-    const apply=json=>{try{const next=clean(JSON.parse(json));applying=true;state=next;try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}
-      applying=false;render();renderPhases()}catch(e){applying=false;txt('雲端資料格式錯誤')}};
+    const apply=json=>{try{const next=clean(JSON.parse(json));const seeded=runSeeds(next);applying=true;state=next;try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}
+      applying=false;render();renderPhases();if(seeded)save()}catch(e){applying=false;txt('雲端資料格式錯誤')}};
     $('loginBtn').hidden=false;
     $('loginBtn').onclick=()=>Au.signInWithPopup(auth,new Au.GoogleAuthProvider()).catch(e=>toast('登入失敗：'+e.code));
     $('logoutBtn').onclick=()=>Au.signOut(auth);
