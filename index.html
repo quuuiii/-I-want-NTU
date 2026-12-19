@@ -296,11 +296,10 @@ try{const raw=localStorage.getItem(KEY);
 }catch(e){storageOK=false}
 const TRIP=['1-0','1-1','1-2','2-0','2-1','2-2','3-0','3-1','3-2'];
 const SEEDS={'yilan-2027':{'2027-01-04':TRIP,reason:'宜蘭'},'tainan-2026':{'2026-12-28':TRIP,reason:'台南'}};
-const SEED_PLANS={'early-1225':[['2026-12-25',0,'cs',3,'網路第2章筆記'],['2026-12-25',1,'en',2,'托福課'],
-  ['2026-12-26',0,'cs',3,'網路課 第3章'],['2026-12-26',1,'en',2,'托福課'],
-  ['2026-12-27',0,'cs',3,'網路課 第4章'],['2026-12-27',1,'en',2,'托福課'],
-  ['2026-12-28',0,'cs',3,'網路第3–4章筆記'],['2026-12-28',1,'en',2,'托福課']]};
+const OLD_EARLY=['網路第2章筆記','網路課 第3章','網路課 第4章','網路第3–4章筆記','托福課'];
+const SEED_PLANS={'early-1225-v2':[['2026-12-25',0,'cs',3,'網路第2章筆記'],['2026-12-26',0,'cs',3,'網路課 第3章'],['2026-12-28',1,'en',2,'托福課']]};
 function runSeeds(st){let ch=false;
+  if(!st.seeded.includes('early-1225-v2')){st.plans=st.plans.filter(p=>!(p.date>='2026-12-25'&&p.date<='2026-12-28'&&!p.done&&OLD_EARLY.includes(p.t)));if(!st.seeded.includes('early-1225'))st.seeded.push('early-1225');ch=true}
   for(const [id,list] of Object.entries(SEED_PLANS)){if(st.seeded.includes(id))continue;
     for(const [date,sl,k,h,t] of list)if(!st.plans.some(p=>p.date===date&&p.s===sl))st.plans.push({id:uid(),date,k,h,s:sl,t});
     st.seeded.push(id);ch=true}
