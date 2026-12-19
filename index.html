@@ -210,15 +210,15 @@ const S={cs:'計算機概論',ds:'資料結構／演算法',mis:'MIS 資訊管�
 const SHORT={cs:'計概',ds:'資結',mis:'MIS',en:'英文',st:'統計'};
 const REASONS=['學校必修課','家教','健身','社團','打工','休息'];
 const P=[
-{n:'寒假：上完托福與計概課程',w:8,hrs:28,d:'週一到週四早上托福（精神最好時）、下午計概課（一天一次）；週一晚上回顧 1 小時；週五早上網路課（2 月起改統計）、下午週檢討；週六早上整理計概筆記與習題，週六下午當緩衝；週三、五、六晚上和週日留白',r:{cs:65,en:29,st:6},u:{
-en:'托福聽說讀寫課程，各 8 堂，每週一到四早上 2 小時',cs:'洪逸計概課程（剩約 23 次 × 3 小時，約 2 月中上完）；黃能富網路課程（第 3–8 章剩約 21 小時，1.5–2 倍速約 10.5–14 小時，1 月每週五早上）；週六早上筆記整理＋習題',st:'2 月起每週五早上：敘述統計、機率'},
+{n:'寒假：上完托福與計概課程',w:8,hrs:28,d:'週一到週四早上托福（精神最好時）、下午計概課（一天一次）；週一晚上回顧 1 小時；週五早上網路課（2 月起改統計）、下午托福 2 小時＋週檢討；週六早上整理計概筆記與習題，週六下午當緩衝；週三、五、六晚上和週日留白',r:{cs:65,en:29,st:6},u:{
+en:'托福聽說讀寫課程，各 8 堂共 32 堂，每週一到四早上和週五下午各 2 小時，行事曆會標出每格上哪一堂',cs:'洪逸計概課程（剩約 23 次 × 3 小時，約 2 月中上完）；黃能富網路課程（第 3–8 章剩約 21 小時，1.5–2 倍速約 10.5–14 小時，1 月每週五早上）；週六早上筆記整理＋習題',st:'2 月起每週五早上：敘述統計、機率'},
 tpl:[[0,0,'en',2,'托福課'],[1,0,'en',2,'托福課'],[2,0,'en',2,'托福課'],[3,0,'en',2,'托福課'],
 [0,1,'cs',3,'計概課'],[1,1,'cs',3,'計概課'],[2,1,'cs',3,'計概課'],[3,1,'cs',3,'計概課'],
-[0,2,'cs',1,'回顧'],[4,0,'cs',3,'網路課',{to:'2027-01-31'}],[4,0,'st',3,'統計',{from:'2027-02-01'}],[4,1,'cs',1,'週檢討'],[5,0,'cs',3,'筆記整理＋習題']],
+[0,2,'cs',1,'回顧'],[4,0,'cs',3,'網路課',{to:'2027-01-31'}],[4,0,'st',3,'統計',{from:'2027-02-01'}],[4,1,'en',2,'托福課'],[4,1,'cs',1,'週檢討'],[5,0,'cs',3,'筆記整理＋習題']],
 buffer:[[5,1]]},
-{n:'下學期：資結課程＋計概複習',w:16,hrs:15,d:'每週 2 次資結課，約 5 月底上完；其餘時間計概做題、統計、托福練習',r:{ds:40,cs:27,en:20,st:13},u:{
+{n:'下學期：資結課程＋計概做題',w:16,hrs:15,d:'每週 2 次資結課，約 5 月底上完；計概課寒假已上完，這學期的計概是作業系統、網路、資料庫做題；另有統計、托福練習',r:{ds:40,cs:27,en:20,st:13},u:{
 ds:'洪逸資結課程，約 26 次 × 3 小時',cs:'作業系統、網路、資料庫做題',st:'抽樣分配到複迴歸',en:'托福練習＋單字'},
-tpl:[[1,2,'ds',3,'資結課'],[3,2,'ds',3,'資結課'],[0,2,'cs',2],[5,0,'cs',2],[2,2,'en',2],[6,1,'en',1],[4,2,'st',2]]},
+tpl:[[1,2,'ds',3,'資結課'],[3,2,'ds',3,'資結課'],[0,2,'cs',2,'計概做題'],[5,0,'cs',2,'計概做題'],[2,2,'en',2,'托福練習'],[6,1,'en',1,'單字'],[4,2,'st',2,'統計']]},
 {n:'暑期強化',w:12,hrs:30,d:'演算法與手寫程式、MIS 第一輪、考托福',r:{cs:25,ds:35,st:10,mis:20,en:10},u:{
 cs:'資安、軟工、AI、雲端與新興科技',ds:'圖、最短路徑、貪婪、分治、動態規劃、手寫程式題',st:'估計、檢定、迴歸題目',mis:'資訊系統與組織、競爭策略、ERP/SCM/CRM、電子商務',en:'托福模考與正式考試'}},
 {n:'題庫衝刺',w:11,hrs:20,d:'全科第二輪、大量刷題，MIS 加重並練申論',r:{cs:25,ds:25,st:10,mis:30,en:10},u:{
@@ -310,7 +310,7 @@ function runSeeds(st){let ch=false;
   return ch}
 if(runSeeds(state))try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}
 if(!state.seeded.includes('winter-v2')){for(let n=0;n<8;n++){const w=add(START,7*n),ds=Array.from({length:7},(_,i)=>iso(add(w,i)));
-    state.plans=state.plans.filter(p=>!(ds.includes(p.date)&&p.s!==undefined&&p.t&&!p.done));delete state.autoFilled[iso(w)]}
+    state.plans=state.plans.filter(p=>!(ds.includes(p.date)&&p.date>=STUDY_FROM&&p.s!==undefined&&p.t&&!p.done));delete state.autoFilled[iso(w)]}
   state.seeded.push('winter-v2');try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
 if(state.logs.length){migrateLogs(state);try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
 function save(){state.updatedAt=Date.now();if(window.cloudPush)window.cloudPush();try{localStorage.setItem(KEY,JSON.stringify(state));storageOK=true}catch(e){storageOK=false;toast('瀏覽器無法儲存，請先匯出備份')}}
@@ -363,10 +363,10 @@ function renderCal(){
   const dates=weekDates(),tdy=iso(today()),bm=blockedMap();let h='<div class="corner"></div>';
   dates.forEach((d,j)=>h+=`<div class="hd${d===tdy?' today':''}">${md(pd(d))}<br>(${WD[j]})</div>`);
   for(let s=0;s<3;s++){h+=`<div class="sl">${SLS[s]}</div>`;
-    dates.forEach((d,j)=>{const c=j+'-'+s,lbl=`${md(pd(d))} 週${WD[j]} ${SL[s]}`;
-      if(c in bm){h+=`<button class="slot off" data-c="${c}" aria-label="${lbl} 不可用">${bm[c]?`<span class="r">${esc(bm[c])}</span>`:''}</button>`;return}
+    dates.forEach((d,j)=>{const c=j+'-'+s,al=`${md(pd(d))} 週${WD[j]} ${SL[s]}`;
+      if(c in bm){h+=`<button class="slot off" data-c="${c}" aria-label="${al} 不可用">${bm[c]?`<span class="r">${esc(bm[c])}</span>`:''}</button>`;return}
       const ps=state.plans.filter(p=>p.date===d&&p.s===s),used=sum(ps,p=>p.h),left=state.slotHours-used;
-      h+=`<button class="slot" data-c="${c}" aria-label="${lbl}">${ps.map(p=>`<span class="pb ${p.k}">${esc(p.t||SHORT[p.k])} ${hr(p.h)}</span>`).join('')}${ps.length&&left>0?`<span class="left">剩 ${hr(left)}</span>`:''}</button>`})}
+      h+=`<button class="slot" data-c="${c}" aria-label="${al}">${ps.map(p=>`<span class="pb ${p.k}">${esc(lbl(p)||SHORT[p.k])} ${hr(p.h)}</span>`).join('')}${ps.length&&left>0?`<span class="left">剩 ${hr(left)}</span>`:''}</button>`})}
   $('cal').innerHTML=h;
   const c=capacity();
   $('cap').innerHTML=`本週可讀上限：<b>${hr(c.lim)}</b>（已扣除 ${hr(c.bh)} 不可用時間）<span class="mute">　方格可用 ${hr(c.avail)} / ${hr(c.tot)}</span>`;
@@ -374,7 +374,7 @@ function renderCal(){
   $('tdef').textContent=iso(wk) in state.weekTarget?`（建議 ${defTarget(wk)}）`:wk<START?'（計畫還沒開始）':'（本階段建議值）';
   if(document.activeElement!==$('slotH'))$('slotH').value=state.slotHours;$('basis').value=state.basis;
 }
-function renderWeek(){
+function renderWeek(){buildLabels();
   const dates=weekDates(),i=planIndex(),p=P[WEEKS[i]],c=capacity(),sg=suggest(p.r,c.lim),tdy=iso(today());
   $('range').textContent=`${md(wk)} – ${md(add(wk,6))}`;
   $('phaseLbl').textContent=wk<START?`${START.getFullYear()}/${md(START)} 那週開始 · 第 1 週 ${p.n}`:`第 ${i+1} / ${WEEKS.length} 週 · ${p.n}`;
@@ -388,7 +388,7 @@ function renderWeek(){
   $('week').innerHTML=dates.map((d,j)=>{
     const pl=state.plans.filter(x=>x.date===d).sort((a,b)=>(a.s??9)-(b.s??9)),lg=LOGS.filter(x=>x.date===d),got=k=>sum(lg.filter(x=>x.k===k),x=>x.h);
     return `<div class="day${d===tdy?' today':''}"><div class="dh"><button class="link" data-day="${d}" title="打開每日計畫表">週${WD[j]} ${md(pd(d))} ›</button><span class="mute">${lg.length?'已讀 '+hr(sum(lg,x=>x.h)):''}</span></div>
-    ${pl.length?`<div class="chips">${pl.map(x=>`<span class="chip ${x.k}${x.done?' ok':''}"><input type="checkbox" data-pdone="${x.id}" ${x.done?'checked':''} aria-label="標記完成" style="margin:0 4px 0 -4px;accent-color:var(--ink)"><button class="use" data-use="${x.id}" title="帶入表單"><span class="dot"></span>${x.s!==undefined?SLS[x.s]+' · ':''}${esc(x.t||SHORT[x.k])} ${hr(x.h)}</button><button data-dp="${x.id}" aria-label="刪除計畫">×</button></span>`).join('')}</div>`:''}
+    ${pl.length?`<div class="chips">${pl.map(x=>`<span class="chip ${x.k}${x.done?' ok':''}"><input type="checkbox" data-pdone="${x.id}" ${x.done?'checked':''} aria-label="標記完成" style="margin:0 4px 0 -4px;accent-color:var(--ink)"><button class="use" data-use="${x.id}" title="帶入表單"><span class="dot"></span>${x.s!==undefined?SLS[x.s]+' · ':''}${esc(lbl(x)||SHORT[x.k])} ${hr(x.h)}</button><button data-dp="${x.id}" aria-label="刪除計畫">×</button></span>`).join('')}</div>`:''}
     ${lg.map(x=>`<div class="log ${x.k}"><span class="dot"></span><span>${S[x.k]} ${x.tl?'⏱ '+hm(x.h):hr(x.h)}</span><span class="note">${esc(x.note)}</span><button data-dtl="${x.date}|${x.k}" aria-label="清除這天的${S[x.k]}時間軸">清除</button></div>`).join('')}
     ${!pl.length&&!lg.length?'<span class="mute">—</span>':''}</div>`}).join('');
 }
@@ -412,10 +412,16 @@ function renderCourses(){const t=today();
     <div class="mute" style="margin-top:4px">${md(a)} – ${md(b)}　${t<a?'還沒開始':n>=c.total?'已上完':n>=due?'進度超前或剛好':`照進度應該上到第 ${due} ${c.u}`}</div></div></div>`}).join('')}
 $('courses').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=b.dataset.c,i=+b.dataset.i,C=COURSES.find(x=>x.id===c),n=state.course[c]??C.pre??0,v=n===i+1?i:i+1;
   state.course[c]=v;save();renderCourses()};
-function render(){renderTabs();renderTop();renderCourses();renderWeek();renderDay()}
+const EN4=['聽力','口說','閱讀','寫作'];let LBL={};
+function buildLabels(){LBL={};const ord=(a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.s??3)-(b.s??3);
+  state.plans.filter(p=>p.k==='en'&&p.t==='托福課').sort(ord).forEach((p,i)=>LBL[p.id]=i<32?`托福 ${EN4[i%4]} ${Math.floor(i/4)+1}`:'托福複習');
+  const c=COURSES.find(x=>x.id==='hcs'),pre=c?c.pre:5,tot=c?c.total:28;
+  state.plans.filter(p=>p.k==='cs'&&p.t==='計概課').sort(ord).forEach((p,i)=>LBL[p.id]=pre+i+1<=tot?`計概課 第${pre+i+1}堂`:'計概複習')}
+const lbl=p=>LBL[p.id]||p.t||'';
+function render(){buildLabels();renderTabs();renderTop();renderCourses();renderWeek();renderDay()}
 
 /* ---------- 每日計畫表 ---------- */
-function renderDay(){
+function renderDay(){buildLabels();
   const date=pd(dd),diff=Math.ceil((pd(state.exam)-date)/DAY);
   $('dDate').textContent=`${date.getFullYear()}/${md(date)} (${WD[(date.getDay()+6)%7]})`;
   {const mon=monday(date),j=(date.getDay()+6)%7,bmap=(state.weeks[iso(mon)]||{}).blocked||{},busy=[0,1,2].filter(s=>(j+'-'+s) in bmap).map(s=>`${SL[s]}${bmap[j+'-'+s]?' '+esc(bmap[j+'-'+s]):''}`);
@@ -424,7 +430,7 @@ function renderDay(){
   const pl=state.plans.filter(p=>p.date===dd).sort((a,b)=>(a.s??9)-(b.s??9)),LG=allLogs().filter(l=>l.date===dd),got=k=>sum(LG.filter(l=>l.k===k),l=>l.h);
   const planH=k=>sum(pl.filter(p=>p.k===k),p=>p.h);
   const todos=state.todos[dd]||[];
-  $('todos').innerHTML=pl.map(p=>`<label class="todo ${p.k}${p.done?' done':''}"><input type="checkbox" data-pd="${p.id}" ${p.done?'checked':''}><span><span class="dot"></span>${p.s!==undefined?SL[p.s]+' · ':''}${S[p.k]}${p.t?' · '+esc(p.t):''} ${hr(p.h)}</span><span class="mute" style="margin-left:auto">已讀 ${hm(got(p.k))}</span></label>`).join('')
+  $('todos').innerHTML=pl.map(p=>`<label class="todo ${p.k}${p.done?' done':''}"><input type="checkbox" data-pd="${p.id}" ${p.done?'checked':''}><span><span class="dot"></span>${p.s!==undefined?SL[p.s]+' · ':''}${S[p.k]}${lbl(p)?' · '+esc(lbl(p)):''} ${hr(p.h)}</span><span class="mute" style="margin-left:auto">已讀 ${hm(got(p.k))}</span></label>`).join('')
     +todos.map(t=>`<label class="todo${t.done?' done':''}"><input type="checkbox" data-td="${t.id}" ${t.done?'checked':''}><span>${esc(t.t)}</span><button type="button" data-tdx="${t.id}" aria-label="刪除待辦">×</button></label>`).join('')
     ||'<div class="mute">還沒有待辦。在「本週」排的計畫會自動出現在這裡。</div>';
   const ks=Object.keys(S).filter(k=>planH(k)||got(k)||(state.notes[dd]||{})[k]);
@@ -485,7 +491,7 @@ function openSlot(c){
   }else{
     const ps=state.plans.filter(p=>p.date===date&&p.s===s),left=Math.max(0,state.slotHours-sum(ps,p=>p.h));
     D.innerHTML=`${title}<div class="mute">這格 ${hr(state.slotHours)}，還可排 ${hr(left)}</div>
-    ${ps.length?`<div style="margin-top:8px">${ps.map(p=>`<div class="row ${p.k}" style="justify-content:space-between"><span><span class="dot"></span>${S[p.k]}${p.t?' · '+esc(p.t):''} ${hr(p.h)}</span><button class="link" data-del="${p.id}">移除</button></div>`).join('')}</div>`:''}
+    ${ps.length?`<div style="margin-top:8px">${ps.map(p=>`<div class="row ${p.k}" style="justify-content:space-between"><span><span class="dot"></span>${S[p.k]}${lbl(p)?' · '+esc(lbl(p)):''} ${hr(p.h)}</span><button class="link" data-del="${p.id}">移除</button></div>`).join('')}</div>`:''}
     ${left>0?`<div class="sub">${Object.keys(S).map((k,i)=>`<button class="${k}${i===0?' on':''}" data-k="${k}"><span class="dot"></span>${SHORT[k]}</button>`).join('')}</div>
     <div class="row"><label class="mute">時數 <input id="ph" type="number" min="0.5" max="${left}" step="0.5" value="${left}" style="width:70px"></label><button class="pri" data-a="plan">排入這格</button></div>`:''}
     <hr><div class="mute">或標記為不可用</div>
@@ -526,16 +532,24 @@ $('saveTpl').onclick=()=>{const m=blockedMap(),n=Object.keys(m).length;
 $('applyTpl').onclick=()=>{const n=Object.keys(state.template).length;if(!n)return toast('還沒有儲存固定範本');
   snap();const moved=setBlockedMap({...blockedMap(),...state.template});save();render();toast(`已套用範本（${n} 格）${moved?'，部分計畫移到當天未分時段':''}`,true)};
 function applySuggest(){const p=P[WEEKS[planIndex()]];if(wk<add(START,-6)||!p.tpl)return null;
-  const dates=weekDates(),bm=blockedMap(),busy=(d,sl)=>(d+'-'+sl) in bm||dates[d]<STUDY_FROM||state.plans.some(x=>x.date===dates[d]&&x.s===sl);
+  const dates=weekDates(),bm=blockedMap(),busy=(d,sl,h)=>(d+'-'+sl) in bm||dates[d]<STUDY_FROM||sum(state.plans.filter(x=>x.date===dates[d]&&x.s===sl),x=>x.h)+Math.min(h,state.slotHours)>state.slotHours;
   let n=0,moved=0,lost=0;const left=[];
   const mk=(date,k,h,sl,t)=>{const x={id:uid(),date,k,h:Math.min(h,state.slotHours),s:sl};if(t)x.t=t;state.plans.push(x)};
   for(const [d,sl,k,h,t,w] of p.tpl){if(dates[d]<STUDY_FROM)continue;if(w&&((w.to&&dates[d]>w.to)||(w.from&&dates[d]<w.from)))continue;
-    if(busy(d,sl)){left.push([k,h,t]);continue}
+    if(busy(d,sl,h)){left.push([k,h,t]);continue}
     mk(dates[d],k,h,sl,t);n++}
   const free=p.buffer||[],dup=(d,t)=>t&&t.endsWith('課')&&state.plans.some(x=>x.date===dates[d]&&x.t===t);
-  left.sort((a,b)=>b[1]-a[1]);for(const [k,h,t] of left){const f=free.find(([d,sl])=>!busy(d,sl)&&dates[d]>=STUDY_FROM&&!dup(d,t));if(!f){lost++;continue}
+  left.sort((a,b)=>b[1]-a[1]);for(const [k,h,t] of left){const f=free.find(([d,sl])=>!busy(d,sl,h)&&dates[d]>=STUDY_FROM&&!dup(d,t));if(!f){lost++;continue}
     mk(dates[f[0]],k,h,f[1],t);n++;moved++}
   state.autoFilled[iso(wk)]=true;return {n,moved,lost}}
+function upgrade(){if(state.seeded.includes('winter-v3'))return false;const keep=wk;
+  const sem=P[1],semStart=add(START,7*P[0].w);
+  for(let n=0;n<P[0].w;n++){const w=add(START,7*n),ds=Array.from({length:7},(_,i)=>iso(add(w,i)));
+    state.plans=state.plans.filter(p=>!(ds.includes(p.date)&&p.date>=STUDY_FROM&&p.s!==undefined&&p.t&&!p.done));delete state.autoFilled[iso(w)]}
+  for(let n=0;n<sem.w;n++){const w=add(semStart,7*n),key=iso(w);if(!state.autoFilled[key])continue;const ds=Array.from({length:7},(_,i)=>iso(add(w,i)));
+    state.plans=state.plans.filter(p=>{const d=ds.indexOf(p.date);return !(d>=0&&!p.done&&!p.t&&sem.tpl.some(([td,ts,k,h])=>td===d&&ts===p.s&&k===p.k&&h===p.h))});delete state.autoFilled[key]}
+  for(let n=0;n<P[0].w;n++){wk=add(START,7*n);if(Object.keys(state.template).length)setBlockedMap({...state.template,...blockedMap()});applySuggest()}
+  wk=keep;state.seeded.push('winter-v3');return true}
 function autoSuggest(){const k=iso(wk);if(state.autoFilled[k]||wk<add(START,-6))return;const dates=weekDates();
   if(Object.keys(state.template).length){const bm=blockedMap();setBlockedMap({...state.template,...bm})}
   const r=applySuggest();if(r){save();if(r.n)toast(`已自動帶入這週的建議排程（${r.n} 格${r.moved?`，${r.moved} 格移到緩衝時段`:''}${r.lost?`，${r.lost} 格因為不可用沒排`:''}）`)}}
@@ -589,7 +603,7 @@ const FIREBASE_CONFIG={apiKey:"AIzaSyARuwpZIDymZ0hYorc_J7fA5lyp3CwcXp8",authDoma
       timer=setTimeout(()=>F.setDoc(ref,{data:JSON.stringify(state),updatedAt:state.updatedAt}).then(()=>txt('已同步 · '+(auth.currentUser?.email||''))).catch(e=>txt('同步失敗：'+e.code)),1200)};
     window.cloudPush=push;
     const apply=json=>{try{const next=clean(JSON.parse(json));const seeded=runSeeds(next);applying=true;state=next;try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}
-      applying=false;render();renderPhases();if(seeded)save()}catch(e){applying=false;txt('雲端資料格式錯誤')}};
+      applying=false;const up=upgrade();render();renderPhases();if(seeded||up)save()}catch(e){applying=false;txt('雲端資料格式錯誤')}};
     $('loginBtn').hidden=false;
     $('loginBtn').onclick=()=>Au.signInWithPopup(auth,new Au.GoogleAuthProvider()).catch(e=>toast('登入失敗：'+e.code));
     $('logoutBtn').onclick=()=>Au.signOut(auth);
@@ -615,7 +629,7 @@ const FIREBASE_CONFIG={apiKey:"AIzaSyARuwpZIDymZ0hYorc_J7fA5lyp3CwcXp8",authDoma
   }).catch(()=>$('syncTxt').textContent='無法載入同步功能（請檢查網路）');
 })();
 
-autoSuggest();renderPhases();renderInfo();render();
+if(upgrade())save();autoSuggest();renderPhases();renderInfo();render();
 if(!storageOK)toast('瀏覽器目前無法儲存資料，請記得匯出備份');
 </script>
 </body>
