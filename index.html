@@ -387,7 +387,7 @@ function renderWeek(){buildLabels();
   $('week').innerHTML=dates.map((d,j)=>{
     const pl=state.plans.filter(x=>x.date===d).sort((a,b)=>(a.s??9)-(b.s??9)),lg=LOGS.filter(x=>x.date===d),got=k=>sum(lg.filter(x=>x.k===k),x=>x.h);
     return `<div class="day${d===tdy?' today':''}"><div class="dh"><button class="link" data-day="${d}" title="打開每日計畫表">週${WD[j]} ${md(pd(d))} ›</button><span class="mute">${lg.length?'已讀 '+hr(sum(lg,x=>x.h)):''}</span></div>
-    ${pl.length?`<div class="chips">${pl.map(x=>`<span class="chip ${x.k}${x.done?' ok':''}"><input type="checkbox" data-pdone="${x.id}" ${x.done?'checked':''} aria-label="標記完成" style="margin:0 4px 0 -4px;accent-color:var(--ink)"><button class="use" data-use="${x.id}" title="帶入表單"><span class="dot"></span>${x.s!==undefined?SLS[x.s]+' · ':''}${esc(lbl(x)||SHORT[x.k])} ${hr(x.h)}</button><button data-dp="${x.id}" aria-label="刪除計畫">×</button></span>`).join('')}</div>`:''}
+    ${pl.length?`<div class="chips">${pl.map(x=>`<span class="chip ${x.k}${x.done?' ok':''}"><input type="checkbox" data-pdone="${x.id}" ${x.done?'checked':''} aria-label="標記完成" style="margin:0 4px 0 -4px;accent-color:var(--ink)"><button class="use" data-use="${x.id}" title="帶入表單"><span class="dot"></span>${x.s!==undefined?SLS[x.s]+' · ':''}${esc(lbl(x)||SHORT[x.k])} ${hr(x.h)}</button><button data-mv="${x.id}" title="改時間">改</button><button data-dp="${x.id}" aria-label="刪除計畫">×</button></span>`).join('')}</div>`:''}
     ${lg.map(x=>`<div class="log ${x.k}"><span class="dot"></span><span>${S[x.k]} ${x.tl?'⏱ '+hm(x.h):hr(x.h)}</span><span class="note">${esc(x.note)}</span><button data-dtl="${x.date}|${x.k}" aria-label="清除這天的${S[x.k]}時間軸">清除</button></div>`).join('')}
     ${!pl.length&&!lg.length?'<span class="mute">—</span>':''}</div>`}).join('');
 }
@@ -429,7 +429,7 @@ function renderDay(){buildLabels();
   const pl=state.plans.filter(p=>p.date===dd).sort((a,b)=>(a.s??9)-(b.s??9)),LG=allLogs().filter(l=>l.date===dd),got=k=>sum(LG.filter(l=>l.k===k),l=>l.h);
   const planH=k=>sum(pl.filter(p=>p.k===k),p=>p.h);
   const todos=state.todos[dd]||[];
-  $('todos').innerHTML=pl.map(p=>`<label class="todo ${p.k}${p.done?' done':''}"><input type="checkbox" data-pd="${p.id}" ${p.done?'checked':''}><span><span class="dot"></span>${p.s!==undefined?SL[p.s]+' · ':''}${S[p.k]}${lbl(p)?' · '+esc(lbl(p)):''} ${hr(p.h)}</span><span class="mute" style="margin-left:auto">已讀 ${hm(got(p.k))}</span></label>`).join('')
+  $('todos').innerHTML=pl.map(p=>`<label class="todo ${p.k}${p.done?' done':''}"><input type="checkbox" data-pd="${p.id}" ${p.done?'checked':''}><span><span class="dot"></span>${p.s!==undefined?SL[p.s]+' · ':''}${S[p.k]}${lbl(p)?' · '+esc(lbl(p)):''} ${hr(p.h)}</span><span class="mute" style="margin-left:auto">已讀 ${hm(got(p.k))}</span><button data-mv="${p.id}" title="改時間" style="margin-left:6px">改</button></label>`).join('')
     +todos.map(t=>`<label class="todo${t.done?' done':''}"><input type="checkbox" data-td="${t.id}" ${t.done?'checked':''}><span>${esc(t.t)}</span><button type="button" data-tdx="${t.id}" aria-label="刪除待辦">×</button></label>`).join('')
     ||'<div class="mute">還沒有待辦。在「本週」排的計畫會自動出現在這裡。</div>';
   const ks=Object.keys(S).filter(k=>planH(k)||got(k)||(state.notes[dd]||{})[k]);
@@ -466,7 +466,8 @@ $('todos').onchange=e=>{const c=e.target;
   if(c.dataset.pd){const p=state.plans.find(x=>x.id===c.dataset.pd);if(p){if(c.checked)p.done=true;else delete p.done}}
   if(c.dataset.td){const t=(state.todos[dd]||[]).find(x=>x.id===c.dataset.td);if(t)t.done=c.checked}
   save();render()};
-$('todos').onclick=e=>{const b=e.target.closest('[data-tdx]');if(!b)return;e.preventDefault();snap();
+$('todos').onclick=e=>{const mv=e.target.closest('[data-mv]');if(mv){e.preventDefault();return openMove(mv.dataset.mv)}
+  const b=e.target.closest('[data-tdx]');if(!b)return;e.preventDefault();snap();
   state.todos[dd]=(state.todos[dd]||[]).filter(x=>x.id!==b.dataset.tdx);if(!state.todos[dd].length)delete state.todos[dd];save();render();toast('已刪除待辦',true)};
 $('todoF').onsubmit=e=>{e.preventDefault();const v=e.target.elements.t.value.trim().slice(0,60);if(!v)return;
   (state.todos[dd]||(state.todos[dd]=[])).push({id:uid(),t:v,done:false});e.target.reset();save();render()};
@@ -476,6 +477,33 @@ let noteT;$('dayNote').oninput=e=>{clearTimeout(noteT);noteT=setTimeout(()=>{con
 
 /* ---------- 週曆格子 ---------- */
 const D=$('dlg');
+function blockedOn(date){const w=iso(monday(pd(date))),b=(state.weeks[w]||{}).blocked||{};return state.autoFilled[w]?b:{...state.template,...b}}
+function openMove(id,back){const p=state.plans.find(x=>x.id===id);if(!p)return;
+  const name=`${S[p.k]}${lbl(p)?' · '+esc(lbl(p)):''}`;
+  D.innerHTML=`<h3>改時間</h3><div class="row ${p.k}"><span class="dot"></span>${name}</div>
+    <div class="mute" style="margin-top:4px">原本：${md(pd(p.date))} 週${WD[(pd(p.date).getDay()+6)%7]}${p.s!==undefined?' '+SL[p.s]:'（未分時段）'} ${hr(p.h)}</div><hr>
+    <div class="row"><label class="mute">日期 <input id="mvD" type="date" value="${p.date}" required></label></div>
+    <div class="sub" id="mvS">${SL.map((n,i)=>`<button data-s="${i}" class="${p.s===i?'on':''}">${n}</button>`).join('')}<button data-s="" class="${p.s===undefined?'on':''}">不分時段</button></div>
+    <div class="row"><label class="mute">時數 <input id="mvH" type="number" min="0.5" max="${state.slotHours}" step="0.5" value="${p.h}" style="width:70px"></label></div>
+    <div class="mute" id="mvMsg" style="min-height:1.4em;margin-top:6px"></div>
+    <div class="row" style="margin-top:8px;justify-content:space-between"><button data-a="cancel">取消</button><button class="pri" data-a="ok">確定</button></div>`;
+  const info=()=>{const date=D.querySelector('#mvD').value,sb=D.querySelector('#mvS .on'),sv=sb?sb.dataset.s:'',msg=D.querySelector('#mvMsg');
+    if(!ISO.test(date)){msg.textContent='請選日期';return null}
+    if(sv==='')return {date,s:undefined,left:Infinity};const sl=+sv,j=(pd(date).getDay()+6)%7;
+    if((j+'-'+sl) in blockedOn(date)){const r=blockedOn(date)[j+'-'+sl];msg.textContent=`這格是不可用時段${r?'（'+r+'）':''}，請換一格`;return {date,s:sl,blocked:true}}
+    const left=state.slotHours-sum(state.plans.filter(x=>x.id!==id&&x.date===date&&x.s===sl),x=>x.h);
+    msg.textContent=`這格還可排 ${hr(Math.max(0,left))}`;return {date,s:sl,left}};
+  D.onchange=e=>{if(e.target.id==='mvD')info()};
+  D.onclick=e=>{if(e.target===D)return D.close();const t=e.target.closest('button');if(!t)return;
+    if(t.dataset.s!==undefined){D.querySelectorAll('#mvS button').forEach(b=>b.classList.toggle('on',b===t));info();return}
+    if(t.dataset.a==='cancel'){D.onchange=null;return back?back():D.close()}
+    if(t.dataset.a!=='ok')return;
+    const i=info();if(!i||i.blocked)return;const h=half(+D.querySelector('#mvH').value);
+    if(!(h>0))return D.querySelector('#mvMsg').textContent='時數請填 0.5 以上';
+    if(h>i.left)return D.querySelector('#mvMsg').textContent=`這格只剩 ${hr(Math.max(0,i.left))}，請改時數或換一格`;
+    snap();p.date=i.date;p.h=h;if(i.s===undefined)delete p.s;else p.s=i.s;
+    D.onchange=null;D.close();save();render();toast(`已改到 ${md(pd(p.date))}${p.s!==undefined?' '+SL[p.s]:''}`,true)};
+  if(!D.open)D.showModal();info()}
 function openSlot(c){
   const [j,s]=c.split('-').map(Number),date=weekDates()[j],bm=blockedMap(),title=`<h3>${md(pd(date))} 週${WD[j]} ${SL[s]}</h3>`;
   if(c in bm){
@@ -490,7 +518,7 @@ function openSlot(c){
   }else{
     const ps=state.plans.filter(p=>p.date===date&&p.s===s),left=Math.max(0,state.slotHours-sum(ps,p=>p.h));
     D.innerHTML=`${title}<div class="mute">這格 ${hr(state.slotHours)}，還可排 ${hr(left)}</div>
-    ${ps.length?`<div style="margin-top:8px">${ps.map(p=>`<div class="row ${p.k}" style="justify-content:space-between"><span><span class="dot"></span>${S[p.k]}${lbl(p)?' · '+esc(lbl(p)):''} ${hr(p.h)}</span><button class="link" data-del="${p.id}">移除</button></div>`).join('')}</div>`:''}
+    ${ps.length?`<div style="margin-top:8px">${ps.map(p=>`<div class="row ${p.k}" style="justify-content:space-between"><span><span class="dot"></span>${S[p.k]}${lbl(p)?' · '+esc(lbl(p)):''} ${hr(p.h)}</span><span><button class="link" data-mv="${p.id}">改時間</button> <button class="link" data-del="${p.id}">移除</button></span></div>`).join('')}</div>`:''}
     ${left>0?`<div class="sub">${Object.keys(S).map((k,i)=>`<button class="${k}${i===0?' on':''}" data-k="${k}"><span class="dot"></span>${SHORT[k]}</button>`).join('')}</div>
     <div class="row"><label class="mute">時數 <input id="ph" type="number" min="0.5" max="${left}" step="0.5" value="${left}" style="width:70px"></label><button class="pri" data-a="plan">排入這格</button></div>`:''}
     <hr><div class="mute">或標記為不可用</div>
@@ -504,6 +532,7 @@ function openSlot(c){
     const t=e.target.closest('button');if(!t)return;
     if(t.dataset.k){D.querySelectorAll('.sub button').forEach(b=>b.classList.toggle('on',b===t));return}
     if(t.dataset.r){D.querySelector('#rs').value=t.dataset.r;return}
+    if(t.dataset.mv)return openMove(t.dataset.mv,()=>openSlot(c));
     if(t.dataset.del){snap();state.plans=state.plans.filter(p=>p.id!==t.dataset.del);save();render();openSlot(c);return}
     const act=t.dataset.a;if(!act)return;
     if(act==='close')return D.close();
@@ -521,7 +550,7 @@ function openSlot(c){
     if(act==='unblock'){delete m[c];setBlockedMap(m);if(c in state.template&&!rep)delete state.template[c]}
     D.close();save();render();
     toast(act==='unblock'?'已改回可用':moved?'已標記不可用，原本排在這格的計畫移到當天未分時段':'已標記不可用',true)};
-  D.showModal();
+  D.onchange=null;if(!D.open)D.showModal();
 }
 $('cal').onclick=e=>{const t=e.target.closest('.slot');if(t)openSlot(t.dataset.c)};
 let clearArmed=false;
@@ -572,6 +601,7 @@ $('addLog').onclick=()=>{const e=entry();if(!e)return;snap();const got=fillTimel
   toast(got<e.h?`時間軸只剩 ${hm(got)} 空檔，已塗入 ${S[e.k]} ${hm(got)}`:`已塗進 ${md(pd(e.date))} 時間軸：${S[e.k]} ${hm(got)}`,true)};
 $('week').onclick=ev=>{const t=ev.target.closest('button');if(!t)return;
   if(t.dataset.day){dd=t.dataset.day;tab='day';try{localStorage.setItem('gs117-tab',tab)}catch(err){}render();window.scrollTo({top:0,behavior:'smooth'});return}
+  if(t.dataset.mv)return openMove(t.dataset.mv);
   if(t.dataset.use){const p=state.plans.find(x=>x.id===t.dataset.use);if(!p)return;FE.date.value=p.date;FE.k.value=p.k;FE.h.value=p.h;FE.note.focus();F.scrollIntoView({behavior:'smooth',block:'center'});return}
   snap();
   if(t.dataset.dp){state.plans=state.plans.filter(x=>x.id!==t.dataset.dp);save();render();toast('已刪除計畫',true)}
