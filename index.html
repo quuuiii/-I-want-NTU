@@ -297,9 +297,9 @@ try{const raw=localStorage.getItem(KEY);
 const TRIP=['1-0','1-1','1-2','2-0','2-1','2-2','3-0','3-1','3-2'];
 const SEEDS={'yilan-2027':{'2027-01-04':TRIP,reason:'宜蘭'},'tainan-2026':{'2026-12-28':TRIP,reason:'台南'}};
 const OLD_EARLY=['網路第2章筆記','網路課 第3章','網路課 第4章','網路第3–4章筆記','托福課'];
-const SEED_PLANS={'early-1225-v3':[['2026-12-25',0,'cs',3,'網路第2章筆記'],['2026-12-26',0,'cs',3,'網路課 第3章'],['2026-12-28',2,'en',2,'托福課']]};
+const SEED_PLANS={};
 function runSeeds(st){let ch=false;
-  if(!st.seeded.includes('early-1225-v3')){st.plans=st.plans.filter(p=>!(p.date>='2026-12-25'&&p.date<='2026-12-28'&&!p.done&&OLD_EARLY.includes(p.t)));for(const o of ['early-1225','early-1225-v2'])if(!st.seeded.includes(o))st.seeded.push(o);ch=true}
+  if(!st.seeded.includes('start-0101')){st.plans=st.plans.filter(p=>!(p.date>='2026-12-25'&&p.date<STUDY_FROM&&!p.done&&OLD_EARLY.includes(p.t)));for(const o of ['early-1225','early-1225-v2','early-1225-v3','start-0101'])if(!st.seeded.includes(o))st.seeded.push(o);ch=true}
   for(const [id,list] of Object.entries(SEED_PLANS)){if(st.seeded.includes(id))continue;
     for(const [date,sl,k,h,t] of list)if(!st.plans.some(p=>p.date===date&&p.s===sl))st.plans.push({id:uid(),date,k,h,s:sl,t});
     st.seeded.push(id);ch=true}
@@ -414,6 +414,7 @@ $('courses').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c
 const EN4=['聽力','口說','閱讀','寫作'];let LBL={};
 function buildLabels(){LBL={};const ord=(a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.s??3)-(b.s??3);
   state.plans.filter(p=>p.k==='en'&&p.t==='托福課').sort(ord).forEach((p,i)=>LBL[p.id]=i<32?`托福 ${EN4[i%4]} ${Math.floor(i/4)+1}`:'托福複習');
+  state.plans.filter(p=>p.k==='cs'&&p.t==='網路課'&&p.date>=STUDY_FROM).sort(ord).forEach((p,i)=>{if(i===0)LBL[p.id]='網路第2章筆記＋第3章'});
   const c=COURSES.find(x=>x.id==='hcs'),pre=c?c.pre:5,tot=c?c.total:28;
   state.plans.filter(p=>p.k==='cs'&&p.t==='計概課').sort(ord).forEach((p,i)=>LBL[p.id]=pre+i+1<=tot?`計概課 第${pre+i+1}堂`:'計概複習')}
 const lbl=p=>LBL[p.id]||p.t||'';
