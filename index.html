@@ -577,10 +577,10 @@ function upgrade(){if(state.seeded.includes('winter-v3'))return false;const keep
     state.plans=state.plans.filter(p=>{const d=ds.indexOf(p.date);return !(d>=0&&!p.done&&!p.t&&sem.tpl.some(([td,ts,k,h])=>td===d&&ts===p.s&&k===p.k&&h===p.h))});delete state.autoFilled[key]}
   for(let n=0;n<P[0].w;n++){wk=add(START,7*n);if(Object.keys(state.template).length)setBlockedMap({...state.template,...blockedMap()});applySuggest()}
   wk=keep;state.seeded.push('winter-v3');return true}
-const MOVES={'move-0101':['2027-01-01','2027-01-02',{0:1,1:2,2:2}]};
+const MOVES={'move-0101':['2027-01-01','2027-01-02',{0:1,1:2,2:2}],'move-0102-eve':['2027-01-02','2027-01-03',{2:1},p=>p.s===2&&['托福課','週檢討'].includes(p.t)]};
 function runMoves(){let ch=false;
-  for(const [id,[from,to,map]] of Object.entries(MOVES)){if(state.seeded.includes(id))continue;
-    for(const p of state.plans){if(p.date!==from||p.done)continue;p.date=to;
+  for(const [id,[from,to,map,only]] of Object.entries(MOVES)){if(state.seeded.includes(id))continue;
+    for(const p of state.plans){if(p.date!==from||p.done||(only&&!only(p)))continue;p.date=to;
       const room=sl=>state.slotHours-sum(state.plans.filter(x=>x!==p&&x.date===to&&x.s===sl),x=>x.h);
       const ns=p.s===undefined?undefined:[map[p.s],1,2].find(sl=>p.h<=room(sl));
       if(ns===undefined)delete p.s;else p.s=ns}
