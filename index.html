@@ -577,6 +577,15 @@ function upgrade(){if(state.seeded.includes('winter-v3'))return false;const keep
     state.plans=state.plans.filter(p=>{const d=ds.indexOf(p.date);return !(d>=0&&!p.done&&!p.t&&sem.tpl.some(([td,ts,k,h])=>td===d&&ts===p.s&&k===p.k&&h===p.h))});delete state.autoFilled[key]}
   for(let n=0;n<P[0].w;n++){wk=add(START,7*n);if(Object.keys(state.template).length)setBlockedMap({...state.template,...blockedMap()});applySuggest()}
   wk=keep;state.seeded.push('winter-v3');return true}
+const MOVES={'move-0101':['2027-01-01','2027-01-02',{0:1,1:2,2:2}]};
+function runMoves(){let ch=false;
+  for(const [id,[from,to,map]] of Object.entries(MOVES)){if(state.seeded.includes(id))continue;
+    for(const p of state.plans){if(p.date!==from||p.done)continue;p.date=to;
+      const room=sl=>state.slotHours-sum(state.plans.filter(x=>x!==p&&x.date===to&&x.s===sl),x=>x.h);
+      const ns=p.s===undefined?undefined:[map[p.s],1,2].find(sl=>p.h<=room(sl));
+      if(ns===undefined)delete p.s;else p.s=ns}
+    state.seeded.push(id);ch=true}
+  return ch}
 function autoSuggest(){const k=iso(wk);if(state.autoFilled[k]||wk<add(START,-6))return;const dates=weekDates();
   if(Object.keys(state.template).length){const bm=blockedMap();setBlockedMap({...state.template,...bm})}
   const r=applySuggest();if(r){save();if(r.n)toast(`已自動帶入這週的建議排程（${r.n} 格${r.moved?`，${r.moved} 格移到緩衝時段`:''}${r.lost?`，${r.lost} 格因為不可用沒排`:''}）`)}}
@@ -631,7 +640,7 @@ const FIREBASE_CONFIG={apiKey:"AIzaSyARuwpZIDymZ0hYorc_J7fA5lyp3CwcXp8",authDoma
       timer=setTimeout(()=>F.setDoc(ref,{data:JSON.stringify(state),updatedAt:state.updatedAt}).then(()=>txt('已同步 · '+(auth.currentUser?.email||''))).catch(e=>txt('同步失敗：'+e.code)),1200)};
     window.cloudPush=push;
     const apply=json=>{try{const next=clean(JSON.parse(json));const seeded=runSeeds(next);applying=true;state=next;try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}
-      applying=false;const up=upgrade();render();renderPhases();if(seeded||up)save()}catch(e){applying=false;txt('雲端資料格式錯誤')}};
+      applying=false;const up=upgrade()|runMoves();render();renderPhases();if(seeded||up)save()}catch(e){applying=false;txt('雲端資料格式錯誤')}};
     $('loginBtn').hidden=false;
     $('loginBtn').onclick=()=>Au.signInWithPopup(auth,new Au.GoogleAuthProvider()).catch(e=>toast('登入失敗：'+e.code));
     $('logoutBtn').onclick=()=>Au.signOut(auth);
@@ -657,7 +666,7 @@ const FIREBASE_CONFIG={apiKey:"AIzaSyARuwpZIDymZ0hYorc_J7fA5lyp3CwcXp8",authDoma
   }).catch(()=>$('syncTxt').textContent='無法載入同步功能（請檢查網路）');
 })();
 
-if(upgrade())save();autoSuggest();renderPhases();renderInfo();render();
+if(upgrade()|runMoves())save();autoSuggest();renderPhases();renderInfo();render();
 if(!storageOK)toast('瀏覽器目前無法儲存資料，請記得匯出備份');
 </script>
 </body>
